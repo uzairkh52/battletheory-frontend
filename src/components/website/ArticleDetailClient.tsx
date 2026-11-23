@@ -1,11 +1,11 @@
 'use client';
 
 import styles from "@/styles/component/article/ArticleDetail.module.scss";
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { fetchArticleBySlug } from '@/store/slices/articleSlice';
+import { fetchArticleBySlug, fetchAllArticles } from '@/store/slices/articleSlice';
 
 const CommentSection = dynamic(() => import('@/components/CommentSection'), {
   ssr: false,
@@ -13,9 +13,13 @@ const CommentSection = dynamic(() => import('@/components/CommentSection'), {
 
 export default function ArticleDetailClient({ slug, initialArticle }: { slug: string; initialArticle?: any }) {
   const dispatch = useAppDispatch();
-  const { article: storeArticle, loading, submittingComment, error } = useAppSelector(
-    (state) => state.articles
-  );
+  const {
+    article: storeArticle,
+    articles = [],
+    loading,
+    submittingComment,
+    error,
+  } = useAppSelector((state: any) => state.articles);
 
   const article = initialArticle || storeArticle;
   const [showAllTags, setShowAllTags] = useState(false);
@@ -25,6 +29,53 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
       dispatch(fetchArticleBySlug(slug));
     }
   }, [slug, dispatch, initialArticle]);
+
+  useEffect(() => {
+    if (!articles || articles.length === 0) {
+      dispatch(fetchAllArticles());
+    }
+  }, [dispatch, articles?.length]);
+
+  // WordPress-style Related Articles (exclude current article, rank by shared tags/category)
+  const relatedArticles = useMemo(() => {
+    if (!article || !Array.isArray(articles) || articles.length === 0) return [];
+
+    const currentSlug = article.slug || slug;
+    const currentId = article._id;
+    const currentTags: string[] = Array.isArray(article.tags)
+      ? article.tags.map((t: string) => t.toLowerCase().trim())
+      : [];
+
+    const candidates = articles.filter((item: any) => {
+      if (!item) return false;
+      if (currentId && item._id === currentId) return false;
+      if (currentSlug && item.slug === currentSlug) return false;
+      return true;
+    });
+
+    const scored = candidates.map((item: any) => {
+      let score = 0;
+
+      if (currentTags.length > 0 && Array.isArray(item.tags)) {
+        const itemTags = item.tags.map((t: string) => t.toLowerCase().trim());
+        const overlapCount = itemTags.filter((t: string) => currentTags.includes(t)).length;
+        score += overlapCount * 10;
+      }
+
+      if (article.category && item.category && article.category === item.category) {
+        score += 5;
+      }
+
+      return { item, score };
+    });
+
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return new Date(b.item.createdAt || 0).getTime() - new Date(a.item.createdAt || 0).getTime();
+    });
+
+    return scored.slice(0, 3).map((entry) => entry.item);
+  }, [article, articles, slug]);
 
   if (!article && loading) {
     return (
@@ -183,6 +234,60 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
             dangerouslySetInnerHTML={{ __html: article.videoEmbed }}
           />
         </div>
+      )}
+
+      {/* Related Articles (WordPress Style) */}
+      {relatedArticles.length > 0 && (
+        <section className="bg-[#111827] border border-gray-800 rounded-lg p-6 md:p-8 space-y-5">
+          <div className="flex items-center justify-between border-b border-gray-800 pb-3">
+            <h3 className="text-xs text-amber-500 uppercase tracking-widest font-bold">
+              RELATED INTELLIGENCE DOSSIERS
+            </h3>
+            <Link
+              href="/articles"
+              className="text-[10px] text-gray-400 hover:text-amber-400 uppercase tracking-wider"
+            >
+              View All →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {relatedArticles.map((rel: any) => {
+              const relImg = rel.featuredImage || rel.imageUrl || rel.image;
+              return (
+                <Link
+                  key={rel._id || rel.slug}
+                  href={`/articles/${rel.slug}`}
+                  className="group bg-black/40 border border-gray-800 hover:border-amber-500/50 rounded-lg overflow-hidden flex flex-col transition-all"
+                >
+                  <div className="h-36 w-full bg-gray-900 overflow-hidden border-b border-gray-800/80">
+                    {relImg ? (
+                      <img
+                        src={relImg}
+                        alt={rel.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-500 uppercase">
+                        No Image
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+                    <h4 className="text-xs sm:text-sm font-bold text-white group-hover:text-amber-400 font-sans line-clamp-2 transition-colors">
+                      {rel.title}
+                    </h4>
+                    <span className="text-[10px] text-amber-500 uppercase tracking-wider font-bold">
+                      Read Briefing →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       <CommentSection

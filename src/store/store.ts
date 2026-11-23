@@ -5,7 +5,8 @@ import articleReducer from './slices/articleSlice';
 import newsReducer from './slices/newsSlice';
 import searchReducer from './slices/searchSlice';
 import bookmarkReducer from './slices/bookmarkSlice';
-import baseReducer from './slices/baseSlice'; // 🌟 1. Import base slice
+import baseReducer from './slices/baseSlice';
+import productReducer from './slices/productSlice';
 
 export const store = configureStore({
   reducer: {
@@ -15,7 +16,8 @@ export const store = configureStore({
     news: newsReducer,
     search: searchReducer,
     bookmarks: bookmarkReducer,
-    base: baseReducer, // 🌟 2. Register base slice
+    base: baseReducer,
+    products: productReducer,
   },
 });
 

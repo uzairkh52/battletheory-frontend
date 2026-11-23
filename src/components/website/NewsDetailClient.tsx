@@ -1,16 +1,21 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { ArrowLeft, ExternalLink, ShieldAlert, Loader2 } from 'lucide-react';
 import type { AppDispatch, RootState } from '@/store/store';
-import { fetchNewsBySlug, setSelectedNews } from '@/store/slices/newsSlice';
+import {
+  fetchNewsList,
+  fetchNewsBySlug,
+  setSelectedNews,
+  NewsItem,
+} from '@/store/slices/newsSlice';
 
 interface NewsDetailClientProps {
   slugProp?: string;
-  initialNews?: any;
+  initialNews?: NewsItem | null;
 }
 
 const normalWrapStyle = {
@@ -23,10 +28,14 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
   const params = useParams<{ slug: string }>();
   const slug = slugProp || params?.slug;
   const dispatch = useDispatch<AppDispatch>();
+  const fetchedListRef = useRef(false);
 
-  const { selectedNews: storeNews, detailLoading, error } = useSelector(
-    (state: RootState) => state.news
-  );
+  const {
+    items: allNews = [],
+    selectedNews: storeNews,
+    detailLoading,
+    error,
+  } = useSelector((state: RootState) => state.news);
 
   const selectedNews =
     storeNews && (!slug || storeNews.slug === slug || !storeNews.slug)
@@ -42,6 +51,78 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
       dispatch(fetchNewsBySlug(slug));
     }
   }, [dispatch, slug, initialNews]);
+
+  useEffect(() => {
+    if (!fetchedListRef.current && (!Array.isArray(allNews) || allNews.length === 0)) {
+      fetchedListRef.current = true;
+      dispatch(fetchNewsList({ page: 1, limit: 20 }));
+    }
+  }, [dispatch, allNews]);
+
+  const relatedNews = useMemo(() => {
+    if (!selectedNews || !Array.isArray(allNews) || allNews.length === 0) return [];
+
+    const currentId = selectedNews._id;
+    const currentSlug = selectedNews.slug || slug;
+
+    const candidates = allNews.filter((item: NewsItem) => {
+      if (!item) return false;
+      if (currentId && item._id === currentId) return false;
+      if (currentSlug && item.slug === currentSlug) return false;
+      return true;
+    });
+
+    const stopWords = [
+      'with',
+      'from',
+      'that',
+      'this',
+      'into',
+      'after',
+      'over',
+      'amid',
+      'says',
+      'report',
+      'news',
+      'against',
+      'their',
+      'about',
+    ];
+
+    const titleWords = (selectedNews.title || '')
+      .toLowerCase()
+      .split(/\W+/)
+      .filter((w: string) => w.length >= 4 && !stopWords.includes(w));
+
+    const scored = candidates.map((item: NewsItem) => {
+      let score = 0;
+
+      if (
+        selectedNews.category &&
+        item.category &&
+        selectedNews.category.toLowerCase() === item.category.toLowerCase()
+      ) {
+        score += 10;
+      }
+
+      if (titleWords.length > 0 && item.title) {
+        const otherTitle = item.title.toLowerCase();
+        const matches = titleWords.filter((w: string) => otherTitle.includes(w)).length;
+        score += matches * 5;
+      }
+
+      return { item, score };
+    });
+
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      const dateA = new Date(a.item.publishedAt || a.item.createdAt || 0).getTime();
+      const dateB = new Date(b.item.publishedAt || b.item.createdAt || 0).getTime();
+      return dateB - dateA;
+    });
+
+    return scored.slice(0, 3).map((entry) => entry.item);
+  }, [selectedNews, allNews, slug]);
 
   if (!selectedNews && detailLoading) {
     return (
@@ -72,14 +153,16 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
   const imageAlt = selectedNews.imageAlt || selectedNews.title || 'BattleTheory News';
   const externalUrl = selectedNews.sourceUrl || selectedNews.link;
   const rawDate = selectedNews.publishedAt || selectedNews.createdAt;
-  const formattedDate = rawDate
-    ? new Date(rawDate).toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    })
-    : '';
+  const parsedDate = rawDate ? new Date(rawDate) : null;
+  const formattedDate =
+    parsedDate && !isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })
+      : '';
 
   return (
     <article
@@ -210,6 +293,79 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
             View Reference Source <ExternalLink className="w-3.5 h-3.5 shrink-0" />
           </a>
         </div>
+      )}
+
+      {/* Related News Briefings */}
+      {relatedNews.length > 0 && (
+        <section className="mt-8 pt-6 border-t border-gray-800 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-mono text-xs text-amber-500 uppercase tracking-widest font-bold">
+              Related Intelligence Briefings
+            </h3>
+            <Link
+              href="/news"
+              className="font-mono text-[11px] text-gray-400 hover:text-amber-400 uppercase"
+            >
+              All Wires →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {relatedNews.map((rel: NewsItem) => {
+              const relImg = rel.image || rel.imageUrl || rel.thumbnail;
+              const relDate = rel.publishedAt || rel.createdAt;
+              const parsedRelDate = relDate ? new Date(relDate) : null;
+              const validRelDate =
+                parsedRelDate && !isNaN(parsedRelDate.getTime())
+                  ? parsedRelDate.toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: 'short',
+                      timeZone: 'UTC',
+                    })
+                  : null;
+
+              return (
+                <Link
+                  key={rel._id || rel.slug}
+                  href={`/news/${rel.slug}`}
+                  className="group bg-[#111827] border border-gray-800 hover:border-amber-500/50 rounded-lg overflow-hidden flex flex-col transition-all"
+                >
+                  <div className="h-36 w-full bg-gray-900 overflow-hidden border-b border-gray-800">
+                    {relImg ? (
+                      <img
+                        src={relImg}
+                        alt={rel.title}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center font-mono text-[10px] text-gray-500 uppercase">
+                        Intelligence Wire
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-amber-400 uppercase">
+                        <span>{rel.category || 'Defense'}</span>
+                        {validRelDate && <span className="text-gray-500">{validRelDate}</span>}
+                      </div>
+                      <h4 className="font-sans text-xs sm:text-sm font-bold text-white group-hover:text-amber-400 line-clamp-2 transition-colors">
+                        {rel.title}
+                      </h4>
+                    </div>
+
+                    <span className="font-mono text-[10px] text-amber-500 uppercase tracking-wider font-bold">
+                      Read Wire →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       )}
     </article>
   );
