@@ -81,7 +81,6 @@ export default function Home() {
     }
   };
 
-  // Hero: sab se latest 3 battles (image wali). createdAt/updatedAt se sort, warna API order
   // Hero: sab se latest battles (agar 3 se kam hon toh saari available le le ga)
   const heroBattles = useMemo(() => {
     const time = (b: any) => new Date(b.createdAt || b.updatedAt || 0).getTime() || 0;
@@ -90,13 +89,12 @@ export default function Home() {
     );
     const hasDates = withImg.some((b: any) => time(b) > 0);
     const sorted = hasDates ? [...withImg].sort((x: any, y: any) => time(y) - time(x)) : withImg;
-    
-    // Agar sorted 3 se kam hain, toh baaki battles ko bhi (bina image filter ke ya fallback image ke sath) shamil kar lo taake kam az kam 3 poori ho sakein
+
     if (sorted.length < 3 && battles.length > 0) {
       const remaining = battles.filter((b: any) => !sorted.includes(b));
       return [...sorted, ...remaining].slice(0, 3);
     }
-    
+
     return sorted.slice(0, 3);
   }, [battles]);
 
@@ -146,7 +144,7 @@ export default function Home() {
           <div className="grid md:grid-cols-5 gap-8 items-center">
             <div className="md:col-span-3 space-y-4">
               <span className="text-xs font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/20">
-                [ TACTICAL OPERATIONS ARCHIVE v1.3 ]
+                [ TACTICAL OPERATIONS ARCHIVE v1.4 ]
               </span>
               <h1 className="v1 text-3xl md:text-5xl font-black text-white tracking-tight leading-tight uppercase font-sans">
                 Deep-dive military history & tactical analysis
@@ -192,7 +190,7 @@ export default function Home() {
                         draggable={false}
                       >
                         <img
-                          src={b.featuredImage}
+                          src={b.featuredImage || FALLBACK_BATTLE_IMG}
                           alt={b.title || b.name || 'Battle archive'}
                           draggable={false}
                           className="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 select-none"
@@ -344,29 +342,50 @@ export default function Home() {
               {defenseNewsItems.slice(0, 4).map((news: any, i: number) => {
                 const newsLink = `/news/${news.slug || news._id}`;
                 const cleanNewsSummary = stripHtml(news.summary || news.description || '');
+                const newsThumb =
+                  news.image || news.imageUrl || news.thumbnail || news.featuredImage || FALLBACK_BATTLE_IMG;
+
                 return (
                   <div
                     key={news._id || news.slug || i}
-                    className="bg-black/50 border border-gray-800/80 p-5 rounded-lg hover:border-amber-500/40 transition-all flex flex-col justify-between space-y-3"
+                    className="bg-black/50 border border-gray-800/80 p-4 rounded-lg hover:border-amber-500/40 transition-all flex flex-col sm:flex-row gap-4 items-start"
                   >
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center text-[10px]">
-                        <span className="text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 uppercase font-bold">
-                          {news.category || 'DEFENSE TECH'}
-                        </span>
-                        <span className="text-gray-500">{news.source || 'Intelligence Wire'}</span>
+                    <Link
+                      href={newsLink}
+                      className="w-full sm:w-32 h-36 sm:h-28 shrink-0 block overflow-hidden rounded border border-gray-800 bg-gray-900"
+                    >
+                      <img
+                        src={newsThumb}
+                        alt={news.imageAlt || news.title || 'Defense News'}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                      />
+                    </Link>
+
+                    <div className="flex-1 min-w-0 flex flex-col justify-between space-y-2.5 h-full">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap justify-between items-center gap-1 text-[10px]">
+                          <span className="text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 uppercase font-bold">
+                            {news.category || 'DEFENSE TECH'}
+                          </span>
+                          <span className="text-gray-500 truncate max-w-[120px]">
+                            {news.source || 'Intelligence Wire'}
+                          </span>
+                        </div>
+                        <h3 className="text-sm md:text-base font-black text-white hover:text-amber-500 transition-colors uppercase font-sans line-clamp-2 leading-snug">
+                          <Link href={newsLink}>{news.title}</Link>
+                        </h3>
+                        <p className="text-xs text-gray-400 font-sans leading-relaxed line-clamp-2">
+                          {cleanNewsSummary}
+                        </p>
                       </div>
-                      <h3 className="text-sm md:text-base font-black text-white hover:text-amber-500 transition-colors uppercase font-sans">
-                        <Link href={newsLink}>{news.title}</Link>
-                      </h3>
-                      <p className="text-xs text-gray-400 font-sans leading-relaxed line-clamp-2">
-                        {cleanNewsSummary}
-                      </p>
-                    </div>
-                    <div className="pt-2 border-t border-gray-900 flex justify-end">
-                      <Link href={newsLink} className="text-[11px] font-bold text-amber-500 hover:underline">
-                        Read Wire Report →
-                      </Link>
+
+                      <div className="pt-2 border-t border-gray-900 flex justify-end">
+                        <Link href={newsLink} className="text-[11px] font-bold text-amber-500 hover:underline">
+                          Read Wire Report →
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 );
