@@ -4,6 +4,7 @@ import "./globals.scss";
 import Providers from "@/components/Providers";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ScrollToTop from "@/components/website/ScrollToTop";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://battletheory.net";
 
@@ -167,6 +168,7 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1 w-full">{children}</main>
           <Footer />
+          <ScrollToTop />
         </Providers>
       </body>
     </html>
