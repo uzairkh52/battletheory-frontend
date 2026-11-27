@@ -5,42 +5,45 @@ import Providers from "@/components/Providers";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://battletheory.net";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "BattleTheory | High-Performance Military Intelligence",
     template: "%s | BattleTheory",
   },
   description:
-    "Tactical history, battle maps, declassified archives, and modern military tech analysis.",
-  
-  // ---> Exact file names configuration for Next.js App Router <---
+    "Tactical history, interactive battle maps, declassified archives, and modern military tech analysis by BattleTheory.",
+  applicationName: "BattleTheory",
+  alternates: {
+    canonical: "./",
+  },
   icons: {
     icon: [
       { url: "/fav-icon-48.png", sizes: "48x48", type: "image/png" },
       { url: "/fav-icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     shortcut: ["/fav-icon-48.png"],
-    apple: [
-      { url: "/fav-icon-180.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: "/fav-icon-180.png", sizes: "180x180", type: "image/png" }],
   },
-
   keywords: [
+    "BattleTheory",
+    "BattleTheory39",
     "Military History",
     "Tactical Intelligence",
     "Battle Maps",
     "World War History",
     "Defense News",
-    "BattleTheory",
   ],
-  authors: [{ name: "BattleTheory Command" }],
+  authors: [{ name: "BattleTheory", url: SITE_URL }],
   creator: "BattleTheory",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://battletheory.net"),
+  publisher: "BattleTheory",
   openGraph: {
     title: "BattleTheory | High-Performance Military Intelligence",
     description:
-      "Tactical history, battle maps, declassified archives, and modern military tech analysis.",
-    url: "/",
+      "Tactical history, interactive battle maps, declassified archives, and modern military tech analysis.",
+    url: SITE_URL,
     siteName: "BattleTheory",
     images: [
       {
@@ -66,6 +69,43 @@ export const metadata: Metadata = {
   },
 };
 
+const brandJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "BattleTheory",
+      alternateName: ["Battle Theory", "BattleTheory39"],
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/fav-icon-512.png`,
+      },
+      sameAs: [
+        "https://www.youtube.com/@BattleTheory39",
+        "https://www.facebook.com/BattleTheory39",
+        "https://www.instagram.com/battletheory39",
+        "https://www.linkedin.com/company/battletheory",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "BattleTheory",
+      publisher: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITE_URL}/search?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -74,13 +114,25 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Explicit HTML link tags for Google Search Crawler & browsers */}
         <link rel="icon" href="/fav-icon-48.png" sizes="48x48" type="image/png" />
         <link rel="icon" href="/fav-icon-512.png" sizes="512x512" type="image/png" />
         <link rel="apple-touch-icon" href="/fav-icon-180.png" sizes="180x180" type="image/png" />
-
-        {/* Google AdSense Verification Script */}
-        <meta name="google-adsense-account" content="ca-pub-1624182310549814"></meta>
+        <meta name="google-adsense-account" content="ca-pub-1624182310549814" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(brandJsonLd) }}
+        />
+      </head>
+      <body className="bg-[#0b0f19] text-gray-100 min-h-screen flex flex-col">
+        {/* Google Tag Manager (noscript) */}
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-PXTH65GP"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
 
         {/* Google Tag Manager (GTM) */}
         <Script
@@ -91,41 +143,28 @@ export default function RootLayout({
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
               new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
               j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-              'https://www.googletagmanager.com/gtag/js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-PXTH65GP');
+              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer','GTM-PXTH65GP');
             `,
           }}
         />
 
         {/* Google Analytics Tracking - BattleTheory */}
         <Script
-          async
           src="https://www.googletagmanager.com/gtag/js?id=G-RPZ1F7N6Q4"
+          strategy="afterInteractive"
         />
-        <Script id="google-analytics">
+        <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-
             gtag('config', 'G-RPZ1F7N6Q4');
           `}
         </Script>
-      </head>
-      <body className="bg-[#0b0f19] text-gray-100 min-h-screen flex flex-col">
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-PXTH65GP"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          ></iframe>
-        </noscript>
 
         <Providers>
           <Navbar />
-          {/* Main flex container for edge-to-edge layout support */}
           <main className="flex-1 w-full">{children}</main>
           <Footer />
         </Providers>

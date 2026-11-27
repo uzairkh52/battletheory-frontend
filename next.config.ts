@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
   typescript: {
     ignoreBuildErrors: true,
@@ -14,6 +13,21 @@ const nextConfig: NextConfig = {
         hostname: "**",
       },
     ],
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "www.battletheory.net",
+          },
+        ],
+        destination: "https://battletheory.net/:path*",
+        permanent: true,
+      },
+    ];
   },
 };
 

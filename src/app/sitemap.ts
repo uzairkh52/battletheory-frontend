@@ -1,9 +1,8 @@
 import { MetadataRoute } from 'next';
 
-export const dynamic = 'force-dynamic'; // Force dynamic generation so it fetches fresh data on every request
+export const dynamic = 'force-dynamic';
 
 const BASE_URL = 'https://battletheory.net';
-// Direct hardcoded API URL use kar rahe hain taake env variable miss hone ka koi chance na rahe
 const API_BASE = 'https://api.battletheory.net/api';
 
 function toSlug(title: string): string {
@@ -16,9 +15,15 @@ function toSlug(title: string): string {
     .replace(/\s+/g, '-');
 }
 
+function safeIsoDate(value?: string | Date): string {
+  if (!value) return new Date().toISOString();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
+}
+
 async function fetchCollection(endpoint: string, key: string): Promise<any[]> {
   try {
-    const res = await fetch(`${API_BASE}/${endpoint}`, {
+    const res = await fetch(`${API_BASE}/${endpoint}?limit=1000`, {
       cache: 'no-store',
       next: { revalidate: 0 },
     });
@@ -37,10 +42,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { path: '', priority: 1.0, freq: 'daily' as const },
-    { path: '/battles', priority: 0.8, freq: 'daily' as const },
-    { path: '/articles', priority: 0.8, freq: 'daily' as const },
-    { path: '/news', priority: 0.9, freq: 'hourly' as const },
-    { path: '/bookmarks', priority: 0.4, freq: 'weekly' as const },
+    { path: '/battles', priority: 0.9, freq: 'daily' as const },
+    { path: '/articles', priority: 0.9, freq: 'daily' as const },
+    { path: '/news', priority: 0.85, freq: 'hourly' as const },
+    { path: '/store', priority: 0.8, freq: 'weekly' as const },
+    { path: '/about', priority: 0.7, freq: 'monthly' as const },
   ].map(({ path, priority, freq }) => ({
     url: `${BASE_URL}${path}`,
     lastModified: nowIso,
@@ -61,9 +67,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!slug) return null;
         return {
           url: `${BASE_URL}/battles/${slug}`,
-          lastModified: new Date(item.updatedAt || item.createdAt || Date.now()).toISOString(),
+          lastModified: safeIsoDate(item.updatedAt || item.createdAt),
           changeFrequency: 'weekly' as const,
-          priority: 0.7,
+          priority: 0.85,
         };
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
@@ -74,9 +80,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!slug) return null;
         return {
           url: `${BASE_URL}/articles/${slug}`,
-          lastModified: new Date(item.updatedAt || item.createdAt || Date.now()).toISOString(),
+          lastModified: safeIsoDate(item.updatedAt || item.createdAt),
           changeFrequency: 'weekly' as const,
-          priority: 0.7,
+          priority: 0.85,
         };
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
@@ -87,9 +93,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!slug) return null;
         return {
           url: `${BASE_URL}/news/${slug}`,
-          lastModified: new Date(item.updatedAt || item.createdAt || Date.now()).toISOString(),
+          lastModified: safeIsoDate(item.updatedAt || item.createdAt),
           changeFrequency: 'daily' as const,
-          priority: 0.9,
+          priority: 0.8,
         };
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null);

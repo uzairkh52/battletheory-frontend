@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Newspaper, Swords, Radio, ArrowLeft } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Swords, Radio, ShoppingBag, ArrowLeft } from 'lucide-react';
 
 interface SidebarProps {
   onItemClick?: () => void;
@@ -16,6 +16,7 @@ export default function Sidebar({ onItemClick }: SidebarProps) {
     { name: 'Articles', path: '/admin/articles', icon: Newspaper },
     { name: 'Battles', path: '/admin/battles', icon: Swords },
     { name: 'Defense News', path: '/admin/news', icon: Radio },
+    { name: 'Affiliate Store', path: '/admin/products', icon: ShoppingBag },
   ];
 
   return (
