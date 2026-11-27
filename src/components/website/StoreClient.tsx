@@ -111,12 +111,7 @@ function ProductCard({ item, onOutbound }: { item: Product; onOutbound: (id: str
               {eraLabel(item.era)}
             </span>
           )}
-          {hasRating && (
-            <span className="text-gray-400 inline-flex items-center gap-0.5 ml-auto">
-              <Star className="w-2.5 h-2.5 text-amber-500" fill="currentColor" />
-              {rating.toFixed(1)}
-            </span>
-          )}
+         
         </div>
 
         {/* Title (Clickable) */}
