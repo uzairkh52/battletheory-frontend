@@ -67,7 +67,7 @@ export default function TermsAndConditionsPage() {
             <span>02. INTELLECTUAL PROPERTY & BRIEFING RIGHTS</span>
           </div>
           <p>
-            All original research dossiers, tactical visualizers, channel branding elements, custom software interfaces, and media productions published under the BattleTheory brand are protected by international copyright and intellectual property laws:
+            All original research article, tactical visualizers, channel branding elements, custom software interfaces, and media productions published under the BattleTheory brand are protected by international copyright and intellectual property laws:
           </p>
           <ul className="list-disc list-inside space-y-2 text-gray-400 pl-2">
             <li>

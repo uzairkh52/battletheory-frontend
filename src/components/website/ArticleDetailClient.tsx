@@ -95,13 +95,13 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
           CLASSIFIED RECORD NOT FOUND
         </h2>
         <p className="text-xs text-gray-400">
-          {error || 'The requested tactical article dossier does not exist or has been redacted.'}
+          {error || 'The requested tactical article article does not exist or has been redacted.'}
         </p>
         <Link
           href="/articles"
           className="inline-block px-4 py-2 bg-amber-600 text-black text-xs font-bold uppercase rounded hover:bg-amber-500 transition-colors"
         >
-          Return to Strategic Dossiers
+          Return to Strategic Article
         </Link>
       </div>
     );
@@ -125,14 +125,14 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
           href="/articles"
           className="inline-flex items-center gap-2 text-xs text-amber-500 hover:text-amber-400 font-bold uppercase tracking-wider transition-colors"
         >
-          <span>←</span> Back to Strategic Dossiers
+          <span>←</span> Back to Strategic Article
         </Link>
       </div>
 
       <div className="flex items-center justify-between text-xs text-gray-500">
         <div className="flex items-center gap-2">
           <Link href="/articles" className="hover:text-amber-500 transition-colors">
-            DOSSIERS
+            ARTICLE
           </Link>
           <span>/</span>
           <span className="text-amber-500 uppercase">{article.slug}</span>
@@ -241,7 +241,7 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
         <section className="bg-[#111827] border border-gray-800 rounded-lg p-6 md:p-8 space-y-5">
           <div className="flex items-center justify-between border-b border-gray-800 pb-3">
             <h3 className="text-xs text-amber-500 uppercase tracking-widest font-bold">
-              RELATED INTELLIGENCE DOSSIERS
+              RELATED INTELLIGENCE ARTICLE
             </h3>
             <Link
               href="/articles"

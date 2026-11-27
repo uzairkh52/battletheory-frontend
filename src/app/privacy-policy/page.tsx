@@ -72,7 +72,7 @@ export default function PrivacyPolicyPage() {
               <strong className="text-white font-mono">Automated Technical Logs:</strong> IP address, browser architecture, user agent, requested URLs, and request timestamps for cybersecurity auditing and rate limiting.
             </li>
             <li>
-              <strong className="text-white font-mono">User Activity & Bookmarks:</strong> Saved dossiers, bookmarked battles, and research preferences stored locally on your client device via browser Storage.
+              <strong className="text-white font-mono">User Activity & Bookmarks:</strong> Saved article, bookmarked battles, and research preferences stored locally on your client device via browser Storage.
             </li>
             <li>
               <strong className="text-white font-mono">Communications Data:</strong> Information submitted voluntarily through feedback channels or research contact forms.

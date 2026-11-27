@@ -453,7 +453,7 @@ export default function Home() {
                           </Link>
                         </h3>
                         <p className="text-xs text-gray-400 font-sans line-clamp-2 leading-relaxed">
-                          {cleanArticleSummary || 'Tactical research dossier analysis...'}
+                          {cleanArticleSummary || 'Tactical research article analysis...'}
                         </p>
                         <Link href={articleLink} className="inline-block text-[11px] font-bold text-amber-500 hover:underline pt-1">
                           Read Analysis →

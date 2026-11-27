@@ -19,7 +19,7 @@ export default function BookmarksPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-amber-500 font-mono space-y-3 min-h-screen bg-[#0b0f19]">
         <RefreshCw className="w-8 h-8 animate-spin text-amber-500" />
-        <p className="text-sm tracking-wider uppercase">RETRIEVING SAVED INTEL DOSSIERS...</p>
+        <p className="text-sm tracking-wider uppercase">RETRIEVING SAVED INTEL ARTICLE...</p>
       </div>
     );
   }
@@ -84,7 +84,7 @@ export default function BookmarksPage() {
                       href={targetPath}
                       className="text-[10px] font-bold text-amber-500 hover:underline uppercase tracking-wider"
                     >
-                      Access Dossier &rarr;
+                      Access Article &rarr;
                     </Link>
                     <BookmarkButton
                       itemType={item.itemType}

@@ -27,7 +27,7 @@ export default function ArticlesListClient({ filterTag }: ArticlesListClientProp
           {filterTag ? `INTELLIGENCE ARCHIVE // TAG: #${filterTag}` : 'DECLASSIFIED INTELLIGENCE'}
         </span>
         <h1 className="text-3xl font-black uppercase tracking-wider text-white">
-          {filterTag ? `Tagged Dossiers: #${filterTag}` : 'Tactical Articles Archive'}
+          {filterTag ? `Tagged Article: #${filterTag}` : 'Tactical Articles Archive'}
         </h1>
       </div>
 
@@ -48,7 +48,7 @@ export default function ArticlesListClient({ filterTag }: ArticlesListClientProp
             href="/articles"
             className="inline-block px-4 py-2 bg-amber-600 text-black text-xs font-bold uppercase rounded hover:bg-amber-500 transition-colors"
           >
-            Return to All Dossiers
+            Return to All Article
           </Link>
         </div>
       ) : (

@@ -77,7 +77,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: 'Strategic Briefing Dossier',
+    title: 'Strategic Briefing Article',
     description: 'Declassified tactical briefings and military history analysis on BattleTheory.',
     robots: { index: false, follow: false },
   };
