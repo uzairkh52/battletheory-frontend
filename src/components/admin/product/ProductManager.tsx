@@ -7,7 +7,11 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
+  fetchProductCategories,
+  createProductCategory,
+  deleteProductCategory,
   Product,
+  ProductCategory,
 } from '@/store/slices/productSlice';
 
 const INITIAL_FORM = {
@@ -15,7 +19,7 @@ const INITIAL_FORM = {
   authorOrBrand: '',
   description: '',
   whyWeRecommend: '',
-  category: 'Books' as Product['category'],
+  category: '',
   era: 'ww2' as Product['era'],
   asin: '',
   affiliateUrl: '',
@@ -29,15 +33,62 @@ const INITIAL_FORM = {
 
 export default function ProductManager() {
   const dispatch = useAppDispatch();
-  const { products = [], loading, submitting } = useAppSelector((state: any) => state.products);
+  const {
+    products = [],
+    categories = [],
+    loading,
+    submitting,
+    addingCategory,
+    deletingCategory,
+    error,
+  } = useAppSelector((state: any) => state.products);
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
 
+  // Dynamic category create / delete states
+  const [showAddCat, setShowAddCat] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+
   useEffect(() => {
     dispatch(fetchProducts({ all: true }));
+    dispatch(fetchProductCategories());
   }, [dispatch]);
+
+  const selectedCategoryObj = (categories as ProductCategory[]).find(
+    (c) => c.name.toLowerCase() === (form.category || '').toLowerCase()
+  );
+
+  const handleAddCategory = async () => {
+    const trimmed = newCatName.trim();
+    if (!trimmed) return;
+    setMsg('');
+
+    const resultAction = await dispatch(createProductCategory(trimmed));
+    if (createProductCategory.fulfilled.match(resultAction)) {
+      const createdName = resultAction.payload?.name || trimmed;
+      setForm((prev) => ({ ...prev, category: createdName }));
+      setNewCatName('');
+      setShowAddCat(false);
+      setMsg(`✓ Category "${createdName}" created`);
+    }
+  };
+
+  const handleDeleteCategory = async () => {
+    if (!selectedCategoryObj?._id) return;
+    if (!confirm(`Delete category "${selectedCategoryObj.name}"?`)) return;
+    setMsg('');
+
+    const deletedName = selectedCategoryObj.name;
+    const resultAction = await dispatch(deleteProductCategory(selectedCategoryObj._id));
+    if (deleteProductCategory.fulfilled.match(resultAction)) {
+      if (form.category.toLowerCase() === deletedName.toLowerCase()) {
+        setForm((prev) => ({ ...prev, category: '' }));
+      }
+      setMsg(`✓ Category "${deletedName}" deleted`);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,10 +103,14 @@ export default function ProductManager() {
       setMsg('✓ Affiliate product published');
     }
     setForm(INITIAL_FORM);
+    setShowAddCat(false);
+    setNewCatName('');
   };
 
   const handleEdit = (p: Product) => {
     setEditingId(p._id);
+    setShowAddCat(false);
+    setNewCatName('');
     setForm({
       title: p.title,
       authorOrBrand: p.authorOrBrand || '',
@@ -98,8 +153,10 @@ export default function ProductManager() {
               onClick={() => {
                 setEditingId(null);
                 setForm(INITIAL_FORM);
+                setShowAddCat(false);
+                setNewCatName('');
               }}
-              className="text-xs text-gray-400 hover:text-white"
+              className="text-xs text-gray-400 hover:text-white cursor-pointer"
             >
               Cancel Edit
             </button>
@@ -109,6 +166,12 @@ export default function ProductManager() {
         {msg && (
           <div className="p-3 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs">
             {msg}
+          </div>
+        )}
+
+        {error && (
+          <div className="p-3 rounded bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
+            {error}
           </div>
         )}
 
@@ -162,21 +225,83 @@ export default function ProductManager() {
             />
           </div>
 
+          {/* Dynamic Category Field Only (+ Add New & ✕ Delete) */}
           <div>
-            <label className="block text-[11px] text-gray-400 uppercase mb-1">Category</label>
-            <select
-              value={form.category}
-              onChange={(e) =>
-                setForm({ ...form, category: e.target.value as Product['category'] })
-              }
-              className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white"
-            >
-              <option value="Books">Books</option>
-              <option value="Gear">Gear</option>
-              <option value="Collectibles">Collectibles</option>
-              <option value="Documentaries">Documentaries</option>
-              <option value="Other">Other</option>
-            </select>
+            <div className="flex justify-between items-center mb-1">
+              <label className="block text-[11px] text-gray-400 uppercase">Category *</label>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowAddCat((prev) => !prev);
+                }}
+                className="text-[10px] text-amber-500 hover:underline uppercase font-bold cursor-pointer"
+              >
+                {showAddCat ? '- Cancel' : '+ Add New'}
+              </button>
+            </div>
+
+            {showAddCat ? (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="New Category Name (e.g. Books, Diecast Models)..."
+                  value={newCatName}
+                  onChange={(e) => setNewCatName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCategory();
+                    }
+                  }}
+                  className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white outline-none focus:border-amber-500"
+                />
+                <button
+                  type="button"
+                  disabled={addingCategory}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleAddCategory();
+                  }}
+                  className="bg-amber-600 hover:bg-amber-500 disabled:bg-amber-800 text-black font-bold px-3 text-xs uppercase rounded cursor-pointer whitespace-nowrap"
+                >
+                  {addingCategory ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <select
+                  required
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white outline-none focus:border-amber-500"
+                >
+                  <option value="" className="text-gray-500 bg-black">
+                    -- SELECT CATEGORY --
+                  </option>
+                  {(categories as ProductCategory[]).map((cat) => (
+                    <option key={cat._id} value={cat.name} className="bg-[#111827] text-white">
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+
+                {selectedCategoryObj?._id && (
+                  <button
+                    type="button"
+                    disabled={deletingCategory}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleDeleteCategory();
+                    }}
+                    title={`Delete "${selectedCategoryObj.name}" category`}
+                    className="bg-red-900/40 hover:bg-red-800 disabled:opacity-50 border border-red-800 text-red-400 font-bold px-3 text-xs rounded transition-colors cursor-pointer"
+                  >
+                    {deletingCategory ? '...' : '✕'}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <div>
@@ -268,7 +393,7 @@ export default function ProductManager() {
         <button
           type="submit"
           disabled={submitting}
-          className="bg-amber-600 hover:bg-amber-500 text-black font-black px-6 py-2.5 rounded text-xs uppercase tracking-widest transition-all"
+          className="bg-amber-600 hover:bg-amber-500 text-black font-black px-6 py-2.5 rounded text-xs uppercase tracking-widest transition-all cursor-pointer"
         >
           {submitting ? 'Saving...' : editingId ? 'Update Product' : 'Save Affiliate Product'}
         </button>
@@ -326,13 +451,13 @@ export default function ProductManager() {
                     <td className="py-3 pl-3 text-right space-x-3">
                       <button
                         onClick={() => handleEdit(p)}
-                        className="text-amber-400 hover:underline"
+                        className="text-amber-400 hover:underline cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(p._id)}
-                        className="text-red-400 hover:underline"
+                        className="text-red-400 hover:underline cursor-pointer"
                       >
                         Delete
                       </button>

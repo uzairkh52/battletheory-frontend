@@ -9,6 +9,11 @@ export const API_ENDPOINTS = {
     ARTICLES: '/categories/articles',
     BATTLES: '/categories/battles',
   },
+  PRODUCT_CATEGORIES: {
+    LIST: '/product-categories',
+    CREATE: '/product-categories',
+    DELETE: (id: string) => `/product-categories/${id}`,
+  },
   BATTLES: {
     LIST: '/battles',
     DETAIL: (idOrSlug: string) => `/battles/${idOrSlug}`,
