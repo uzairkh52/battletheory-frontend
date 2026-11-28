@@ -1,7 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+import API from '@/lib/api';
 
 export interface Product {
   _id: string;
@@ -51,10 +49,13 @@ export const fetchProducts = createAsyncThunk(
       if (params.search) query.append('search', params.search);
       if (params.all) query.append('all', 'true');
 
-      const res = await axios.get(`${API_URL}/products?${query.toString()}`);
+      const qs = query.toString();
+      const endpoint = qs ? `/products?${qs}` : '/products';
+
+      const res = await API.get(endpoint);
       return res.data.products || [];
     } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch products');
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to fetch products');
     }
   }
 );
@@ -64,7 +65,7 @@ export const createProduct = createAsyncThunk(
   async (payload: Partial<Product>, { rejectWithValue }) => {
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      const res = await axios.post(`${API_URL}/products`, payload, {
+      const res = await API.post('/products', payload, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       return res.data.product;
@@ -79,7 +80,7 @@ export const updateProduct = createAsyncThunk(
   async ({ id, data }: { id: string; data: Partial<Product> }, { rejectWithValue }) => {
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      const res = await axios.put(`${API_URL}/products/${id}`, data, {
+      const res = await API.put(`/products/${id}`, data, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       return res.data.product;
@@ -94,7 +95,7 @@ export const deleteProduct = createAsyncThunk(
   async (id: string, { rejectWithValue }) => {
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      await axios.delete(`${API_URL}/products/${id}`, {
+      await API.delete(`/products/${id}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       return id;
@@ -106,7 +107,7 @@ export const deleteProduct = createAsyncThunk(
 
 export const trackProductClick = createAsyncThunk('products/trackClick', async (id: string) => {
   try {
-    await axios.post(`${API_URL}/products/${id}/click`);
+    await API.post(`/products/${id}/click`);
   } catch {
     // Silent fail so outbound navigation is never blocked
   }
