@@ -21,14 +21,11 @@ const INITIAL_FORM = {
   whyWeRecommend: '',
   category: '',
   era: 'ww2' as Product['era'],
-  asin: '',
   affiliateUrl: '',
   image: '',
   rating: 4.8,
   isFeatured: false,
   isPublished: true,
-  relatedBattleSlug: '',
-  relatedArticleSlug: '',
 };
 
 export default function ProductManager() {
@@ -95,22 +92,30 @@ export default function ProductManager() {
     setMsg('');
 
     if (editingId) {
-      await dispatch(updateProduct({ id: editingId, data: form }));
-      setMsg('✓ Product updated successfully');
-      setEditingId(null);
+      const resultAction = await dispatch(updateProduct({ id: editingId, data: form }));
+      if (updateProduct.fulfilled.match(resultAction)) {
+        setMsg('✓ Product updated successfully');
+        setEditingId(null);
+        setForm(INITIAL_FORM);
+        setShowAddCat(false);
+        setNewCatName('');
+      }
     } else {
-      await dispatch(createProduct(form));
-      setMsg('✓ Affiliate product published');
+      const resultAction = await dispatch(createProduct(form));
+      if (createProduct.fulfilled.match(resultAction)) {
+        setMsg('✓ Affiliate product published');
+        setForm(INITIAL_FORM);
+        setShowAddCat(false);
+        setNewCatName('');
+      }
     }
-    setForm(INITIAL_FORM);
-    setShowAddCat(false);
-    setNewCatName('');
   };
 
   const handleEdit = (p: Product) => {
     setEditingId(p._id);
     setShowAddCat(false);
     setNewCatName('');
+    setMsg('');
     setForm({
       title: p.title,
       authorOrBrand: p.authorOrBrand || '',
@@ -118,14 +123,11 @@ export default function ProductManager() {
       whyWeRecommend: p.whyWeRecommend || '',
       category: p.category,
       era: p.era,
-      asin: p.asin || '',
       affiliateUrl: p.affiliateUrl,
       image: p.image,
       rating: p.rating ?? 4.8,
       isFeatured: !!p.isFeatured,
       isPublished: p.isPublished !== false,
-      relatedBattleSlug: p.relatedBattleSlug || '',
-      relatedArticleSlug: p.relatedArticleSlug || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -155,6 +157,7 @@ export default function ProductManager() {
                 setForm(INITIAL_FORM);
                 setShowAddCat(false);
                 setNewCatName('');
+                setMsg('');
               }}
               className="text-xs text-gray-400 hover:text-white cursor-pointer"
             >
@@ -182,7 +185,7 @@ export default function ProductManager() {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. Freedom's Forge by Arthur Herman"
+              placeholder='e.g. NUOTIE 1/72 P-47D Thunderbolt Tuskegee Airmen "Red Tail" Diecast Model'
               className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white font-sans"
             />
           </div>
@@ -192,7 +195,7 @@ export default function ProductManager() {
             <input
               value={form.authorOrBrand}
               onChange={(e) => setForm({ ...form, authorOrBrand: e.target.value })}
-              placeholder="e.g. Arthur Herman"
+              placeholder="e.g. NUOTIE or Arthur Herman"
               className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white font-sans"
             />
           </div>
@@ -245,7 +248,7 @@ export default function ProductManager() {
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="New Category Name (e.g. Books, Diecast Models)..."
+                  placeholder="New Category Name (e.g. Diecast Models)..."
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                   onKeyDown={(e) => {
@@ -318,30 +321,6 @@ export default function ProductManager() {
               <option value="general">General Military History</option>
             </select>
           </div>
-
-          <div>
-            <label className="block text-[11px] text-gray-400 uppercase mb-1">
-              ASIN (Optional)
-            </label>
-            <input
-              value={form.asin}
-              onChange={(e) => setForm({ ...form, asin: e.target.value })}
-              placeholder="e.g. 0812982045"
-              className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] text-gray-400 uppercase mb-1">
-              Related Article / Battle Slug (Optional)
-            </label>
-            <input
-              value={form.relatedArticleSlug}
-              onChange={(e) => setForm({ ...form, relatedArticleSlug: e.target.value })}
-              placeholder="e.g. the-submarine-commander-who-turned-on-7-japanese-destroyers"
-              className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white font-sans"
-            />
-          </div>
         </div>
 
         <div>
@@ -353,7 +332,7 @@ export default function ProductManager() {
             rows={3}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="Summary of the book or item and its historical significance..."
+            placeholder="Summary of the model, book, or collectible and its historical significance..."
             className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white font-sans"
           />
         </div>
@@ -365,7 +344,7 @@ export default function ProductManager() {
           <input
             value={form.whyWeRecommend}
             onChange={(e) => setForm({ ...form, whyWeRecommend: e.target.value })}
-            placeholder="e.g. Primary reference used in our Pacific naval warfare episode."
+            placeholder="e.g. Pre-built 1:72 scale diecast honoring the Tuskegee Airmen Red Tail escorts."
             className="w-full bg-black/60 border border-gray-700 rounded px-3 py-2 text-xs text-white font-sans"
           />
         </div>
