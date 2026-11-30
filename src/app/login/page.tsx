@@ -1,26 +1,60 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
+import { signIn, useSession } from 'next-auth/react';
 import { AppDispatch, RootState } from '@/store/store';
-import { loginUser } from '@/store/slices/authSlice';
+import { loginUser, socialLoginUser } from '@/store/slices/authSlice';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [socialLoading, setSocialLoading] = useState<'google' | 'facebook' | null>(null);
+  const syncedRef = useRef(false);
 
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
+  const { data: session, status } = useSession();
   const { isAuthenticated, loading, error } = useSelector((state: RootState) => state.auth);
 
-  // Agar user pehle se logged in hai, toh login page se redirect kar do
   useEffect(() => {
     if (isAuthenticated) {
       router.push('/');
     }
   }, [isAuthenticated, router]);
+
+  useEffect(() => {
+    const syncOAuthWithBackend = async () => {
+      const s = session as any;
+      if (status !== 'authenticated' || !s?.provider || isAuthenticated || syncedRef.current) {
+        return;
+      }
+
+      syncedRef.current = true;
+      setSocialLoading(s.provider);
+
+      const resultAction = await dispatch(
+        socialLoginUser({
+          provider: s.provider,
+          idToken: s.idToken,
+          accessToken: s.accessToken,
+        })
+      );
+
+      setSocialLoading(null);
+
+      if (socialLoginUser.fulfilled.match(resultAction)) {
+        const user = resultAction.payload.user;
+        router.push(user.isAdmin ? '/admin' : '/');
+      } else {
+        syncedRef.current = false;
+      }
+    };
+
+    syncOAuthWithBackend();
+  }, [session, status, isAuthenticated, dispatch, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +70,13 @@ export default function LoginPage() {
       }
     }
   };
+
+  const handleOAuthClick = async (provider: 'google' | 'facebook') => {
+    setSocialLoading(provider);
+    await signIn(provider, { callbackUrl: '/login' });
+  };
+
+  const isBusy = loading || Boolean(socialLoading);
 
   return (
     <div className="flex items-center justify-center min-h-[70vh]">
@@ -74,14 +115,43 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          disabled={loading}
-          className="w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-3 rounded transition-colors text-sm uppercase tracking-wider"
+          disabled={isBusy}
+          className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-black font-bold py-3 rounded transition-colors text-sm uppercase tracking-wider"
         >
           {loading ? 'Authenticating...' : 'Login'}
         </button>
 
+        <div className="relative py-2">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-800" />
+          </div>
+          <div className="relative flex justify-center text-[11px] uppercase font-mono">
+            <span className="bg-[#111827] px-2 text-gray-500">Or continue with</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => handleOAuthClick('google')}
+            className="w-full bg-white hover:bg-gray-100 disabled:opacity-60 text-black font-bold py-2.5 px-3 rounded transition-colors text-xs uppercase tracking-wider"
+          >
+            {socialLoading === 'google' ? 'Connecting...' : 'Google'}
+          </button>
+
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => handleOAuthClick('facebook')}
+            className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-bold py-2.5 px-3 rounded transition-colors text-xs uppercase tracking-wider"
+          >
+            {socialLoading === 'facebook' ? 'Connecting...' : 'Facebook'}
+          </button>
+        </div>
+
         <div className="text-center text-xs text-gray-400 mt-4">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link href="/register" className="text-amber-500 hover:underline">
             Register Here
           </Link>
