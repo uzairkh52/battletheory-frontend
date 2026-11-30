@@ -16,32 +16,40 @@ export default function Footer() {
             />
           </Link>
           <p className="text-xs leading-relaxed max-w-sm text-gray-400 font-sans">
-            High-precision military analysis, tactical history breakdowns, and modern defense tech intelligence platform.
+            BattleTheory explores military history, key battles, war doctrines, and modern defense technology through researched articles, video briefings, and battle maps.
           </p>
+          <div className="pt-1">
+            <Link
+              href="/about"
+              className="text-xs font-semibold text-amber-500 hover:text-amber-400 transition-colors"
+            >
+              About BattleTheory →
+            </Link>
+          </div>
         </div>
 
         <div>
-          <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Tactical Navigation</h4>
+          <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Navigation</h4>
           <ul className="space-y-2 text-xs">
+            <li><Link href="/about" className="hover:text-amber-500 transition-colors">About</Link></li>
             <li><Link href="/battles" className="hover:text-amber-500 transition-colors">Battle Maps</Link></li>
-            <li><Link href="/articles" className="hover:text-amber-500 transition-colors">Field Intelligence</Link></li>
-            <li><Link href="/news" className="hover:text-amber-500 transition-colors">Defense Tech AI</Link></li>
-            <li><Link href="/about" className="hover:text-amber-500 transition-colors">About BattleTheory</Link></li>
+            <li><Link href="/articles" className="hover:text-amber-500 transition-colors">Articles</Link></li>
+            <li><Link href="/news" className="hover:text-amber-500 transition-colors">Defense News</Link></li>
           </ul>
         </div>
 
         <div>
-          <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Command & Legal</h4>
+          <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Legal & Contact</h4>
           <ul className="space-y-2 text-xs">
             <li><Link href="/privacy-policy" className="hover:text-amber-500 transition-colors">Privacy Policy</Link></li>
-            <li><Link href="/terms" className="hover:text-amber-500 transition-colors">Terms of Clearance</Link></li>
-            <li><Link href="/contact" className="hover:text-amber-500 transition-colors">Dispatch / Contact</Link></li>
+            <li><Link href="/terms" className="hover:text-amber-500 transition-colors">Terms</Link></li>
+            <li><Link href="/contact" className="hover:text-amber-500 transition-colors">Contact</Link></li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-gray-800/80 py-4 text-center text-xs text-gray-600">
-        © {new Date().getFullYear()} BattleTheory Ops. All rights reserved.
+      <div className="border-t border-gray-800/80 py-4 text-center text-xs text-gray-500">
+        © {new Date().getFullYear()} BattleTheory. All rights reserved.
       </div>
     </footer>
   );
