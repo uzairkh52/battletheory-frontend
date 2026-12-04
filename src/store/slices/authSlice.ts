@@ -42,6 +42,23 @@ const initialState: AuthState = {
   usersError: null,
 };
 
+const extractAuthPayload = (data: any) => {
+  const token: string = data.token;
+  const userData: User = {
+    _id: data._id || data.user?._id,
+    username: data.username || data.user?.username,
+    email: data.email || data.user?.email,
+    isAdmin: data.isAdmin || data.user?.isAdmin || false,
+  };
+
+  if (typeof window !== 'undefined' && token) {
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(userData));
+  }
+
+  return { user: userData, token };
+};
+
 // ----------------------------------------------------------------------
 // Async Thunks
 // ----------------------------------------------------------------------
@@ -52,21 +69,7 @@ export const registerUser = createAsyncThunk(
   async (credentials: { username: string; email: string; password: string }, { rejectWithValue }) => {
     try {
       const res = await API.post(API_ENDPOINTS.AUTH.REGISTER, credentials);
-      const token = res.data.token;
-
-      const userData: User = {
-        _id: res.data._id || res.data.user?._id,
-        username: res.data.username || res.data.user?.username,
-        email: res.data.email || res.data.user?.email,
-        isAdmin: res.data.isAdmin || res.data.user?.isAdmin || false,
-      };
-
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(userData));
-      }
-
-      return { user: userData, token };
+      return extractAuthPayload(res.data);
     } catch (err: any) {
       return rejectWithValue(err.response?.data?.message || 'Registration failed');
     }
@@ -79,23 +82,30 @@ export const loginUser = createAsyncThunk(
   async (credentials: { email: string; password: string }, { rejectWithValue }) => {
     try {
       const res = await API.post(API_ENDPOINTS.AUTH.LOGIN, credentials);
-      const token = res.data.token;
-
-      const userData: User = {
-        _id: res.data._id || res.data.user?._id,
-        username: res.data.username || res.data.user?.username,
-        email: res.data.email || res.data.user?.email,
-        isAdmin: res.data.isAdmin || res.data.user?.isAdmin || false,
-      };
-
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(userData));
-      }
-
-      return { user: userData, token };
+      return extractAuthPayload(res.data);
     } catch (err: any) {
       return rejectWithValue(err.response?.data?.message || 'Login failed');
+    }
+  }
+);
+
+// Social Login (Google / Facebook via Backend OAuth Verification)
+export const socialLoginUser = createAsyncThunk(
+  'auth/socialLoginUser',
+  async (
+    payload: {
+      provider: 'google' | 'facebook';
+      idToken?: string | null;
+      accessToken?: string | null;
+    },
+    { rejectWithValue }
+  ) => {
+    try {
+      const endpoint = (API_ENDPOINTS.AUTH as any).SOCIAL_LOGIN || '/auth/social-login';
+      const res = await API.post(endpoint, payload);
+      return extractAuthPayload(res.data);
+    } catch (err: any) {
+      return rejectWithValue(err.response?.data?.message || 'Social login failed');
     }
   }
 );
@@ -147,10 +157,14 @@ export const authSlice = createSlice({
       state.token = null;
       state.isAuthenticated = false;
       state.users = [];
+      state.error = null;
       if (typeof window !== 'undefined') {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
       }
+    },
+    clearAuthError: (state) => {
+      state.error = null;
     },
   },
   extraReducers: (builder) => {
@@ -160,7 +174,7 @@ export const authSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(registerUser.fulfilled, (state, action) => {
+      .addCase(registerUser.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
         state.loading = false;
         state.isAuthenticated = true;
         state.user = action.payload.user;
@@ -175,13 +189,28 @@ export const authSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(loginUser.fulfilled, (state, action) => {
+      .addCase(loginUser.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
         state.loading = false;
         state.isAuthenticated = true;
         state.user = action.payload.user;
         state.token = action.payload.token;
       })
       .addCase(loginUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      // Social Login Cases
+      .addCase(socialLoginUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(socialLoginUser.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
+        state.loading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+      })
+      .addCase(socialLoginUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
@@ -209,5 +238,5 @@ export const authSlice = createSlice({
   },
 });
 
-export const { logout } = authSlice.actions;
+export const { logout, clearAuthError } = authSlice.actions;
 export default authSlice.reducer;

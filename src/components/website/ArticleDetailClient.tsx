@@ -4,6 +4,7 @@ import styles from "@/styles/component/article/ArticleDetail.module.scss";
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import BookmarkButton from '@/components/website/BookmarkButton';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchArticleBySlug, fetchAllArticles } from '@/store/slices/articleSlice';
 
@@ -110,6 +111,16 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
   if (!article) return null;
 
   const imageUrl = article.featuredImage || article.imageUrl || article.image;
+  const createdDate = article.createdAt ? new Date(article.createdAt) : null;
+  const bookmarkData = {
+    itemType: 'article' as const,
+    itemId: article._id || article.slug || slug,
+    title: article.title,
+    slug: article.slug || slug,
+    thumbnail: imageUrl || '',
+    year: createdDate && !isNaN(createdDate.getTime()) ? String(createdDate.getUTCFullYear()) : '',
+    summary: article.summary,
+  };
 
   const sanitizedContent = (article.content || '')
     .replace(/\u00AD/g, '')
@@ -120,13 +131,15 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
 
   return (
     <article className={`${styles.articleContainer} max-w-4xl mx-auto my-8 space-y-8 px-4 font-mono relative`}>
-      <div>
+      <div className="flex items-center justify-between gap-3">
         <Link
           href="/articles"
           className="inline-flex items-center gap-2 text-xs text-amber-500 hover:text-amber-400 font-bold uppercase tracking-wider transition-colors"
         >
           <span>←</span> Back to Strategic Article
         </Link>
+
+        <BookmarkButton {...bookmarkData} />
       </div>
 
       <div className="flex items-center justify-between text-xs text-gray-500">
@@ -135,7 +148,7 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
             ARTICLE
           </Link>
           <span>/</span>
-          <span className="text-amber-500 uppercase">{article.slug}</span>
+          <span className="text-amber-500 uppercase">{article.slug || slug}</span>
         </div>
       </div>
 
@@ -222,6 +235,13 @@ export default function ArticleDetailClient({ slug, initialArticle }: { slug: st
           className="prose prose-invert max-w-none text-gray-300 font-sans text-sm md:text-base leading-relaxed space-y-4 overflow-hidden [word-break:normal] [overflow-wrap:break-word] [hyphens:none]"
           dangerouslySetInnerHTML={{ __html: sanitizedContent }}
         />
+
+        <div className="pt-4 border-t border-gray-800/80 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[11px] text-gray-400 font-sans">
+            Finished reading this briefing? Save it to your reading list.
+          </span>
+          <BookmarkButton {...bookmarkData} />
+        </div>
       </div>
 
       {article.videoEmbed && (

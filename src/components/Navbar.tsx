@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { signOut } from 'next-auth/react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { logout } from '@/store/slices/authSlice';
 import { fetchArticleBySlug } from '@/store/slices/articleSlice';
@@ -163,11 +164,19 @@ function NavbarContent() {
     };
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     dispatch(logout());
     setDropdownOpen(false);
     setDrawerOpen(false);
-    router.push('/login');
+
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+    }
+
+    await signOut({ redirect: false });
+    router.replace('/login');
+    router.refresh();
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {

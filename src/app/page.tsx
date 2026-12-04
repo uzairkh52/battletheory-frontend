@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { ExternalLink, Star } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchAllArticles } from '@/store/slices/articleSlice';
 import { fetchNewsList } from '@/store/slices/newsSlice';
 import { fetchAllBattles } from '@/store/slices/battleSlice';
+import { fetchProducts, trackProductClick, Product } from '@/store/slices/productSlice';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper/modules';
@@ -30,6 +32,15 @@ const ERAS = [
   { label: 'Modern Warfare', years: '1991–today', slug: 'modern' },
 ];
 
+const ERA_LABELS: Record<string, string> = {
+  ww1: 'WWI',
+  ww2: 'WWII',
+  'cold-war': 'Cold War',
+  modern: 'Modern',
+};
+
+const eraLabel = (e?: string) => (e ? ERA_LABELS[e] || e.toUpperCase() : '');
+
 const stripHtml = (html: string) => {
   if (!html) return '';
   return html
@@ -37,7 +48,7 @@ const stripHtml = (html: string) => {
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/&#39;|&#8217;/g, "'")
     .replace(/\s+/g, ' ')
     .trim();
 };
@@ -108,6 +119,7 @@ export default function Home() {
   const { articles = [], loading: loadingArticles } = useAppSelector((state: any) => state.articles);
   const newsState = useAppSelector((state: any) => state.news);
   const { battles = [], loading: loadingBattles } = useAppSelector((state: any) => state.battles);
+  const { products = [], loading: loadingProducts } = useAppSelector((state: any) => state.products);
 
   const defenseNewsItems = Array.isArray(newsState?.news?.news)
     ? newsState.news.news
@@ -127,6 +139,7 @@ export default function Home() {
     dispatch(fetchAllBattles());
     dispatch(fetchAllArticles());
     dispatch(fetchNewsList());
+    dispatch(fetchProducts({}));
   }, [dispatch]);
 
   const sortedArticles = useMemo(() => {
@@ -148,6 +161,13 @@ export default function Home() {
     () => sortedArticles.find((a: any) => Boolean(getArticleVideoUrl(a))) || null,
     [sortedArticles]
   );
+
+  const featuredStoreProducts = useMemo(() => {
+    const list = Array.isArray(products) ? [...products] : [];
+    return list
+      .sort((a: Product, b: Product) => Number(!!b.isFeatured) - Number(!!a.isFeatured))
+      .slice(0, 4);
+  }, [products]);
 
   const stats = [
     { value: '60K+', label: 'Trusted community' },
@@ -195,7 +215,7 @@ export default function Home() {
           <div className="grid md:grid-cols-5 gap-8 items-center">
             <div className="md:col-span-3 space-y-4">
               <span className="text-xs font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/20">
-                [ TACTICAL OPERATIONS ARCHIVE v1.7 ]
+                [ TACTICAL OPERATIONS ARCHIVE v1.8 ]
               </span>
               <h1 className="text-3xl md:text-5xl font-bold text-white tracking-normal leading-tight font-sans">
                 Deep-dive military history & tactical analysis
@@ -465,7 +485,166 @@ export default function Home() {
         </section>
       </div>
 
-      {/* 4. Defense news wire */}
+      {/* 4. Reading Room & Armory (Store Section Below Articles) */}
+      <div className="max-w-6xl mx-auto px-4">
+        <section className="space-y-6 bg-[#111827]/80 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-800 pb-3">
+            <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
+              <span>📚</span> Reading Room &amp; Armory
+            </h2>
+            <Link
+              href="/store"
+              className="text-xs text-gray-400 hover:text-amber-500 transition-colors uppercase"
+            >
+              All recommendations →
+            </Link>
+          </div>
+
+          {loadingProducts && featuredStoreProducts.length === 0 ? (
+            <p className="text-xs text-amber-500 animate-pulse py-6 text-center">
+              [ LOADING READING ROOM &amp; ARMORY... ]
+            </p>
+          ) : featuredStoreProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {featuredStoreProducts.map((item: Product) => {
+                const desc = stripHtml(item.description || '');
+                const outboundProps = item.affiliateUrl
+                  ? {
+                      href: item.affiliateUrl,
+                      target: '_blank',
+                      rel: 'nofollow sponsored noopener noreferrer',
+                      onClick: () => dispatch(trackProductClick(item._id)),
+                      onAuxClick: () => dispatch(trackProductClick(item._id)),
+                    }
+                  : null;
+
+                return (
+                  <article
+                    key={item._id}
+                    className="group flex flex-col bg-[#0b101b] border border-gray-800 hover:border-amber-500/50 rounded-xl overflow-hidden transition-colors justify-between"
+                  >
+                    <div>
+                      <div className="relative h-40 bg-black/60 border-b border-gray-800 overflow-hidden">
+                        {item.isFeatured && (
+                          <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 bg-amber-600 text-black text-[9px] font-black px-2 py-0.5 rounded uppercase">
+                            <Star className="w-2.5 h-2.5" fill="currentColor" />
+                            <span>Pick</span>
+                          </span>
+                        )}
+
+                        {outboundProps ? (
+                          <a
+                            {...outboundProps}
+                            aria-label={`View ${item.title} on Amazon`}
+                            className="w-full h-full flex items-center justify-center p-3"
+                          >
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.title}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                className="max-h-full max-w-full object-contain rounded group-hover:scale-105 transition-transform duration-500"
+                              />
+                            ) : (
+                              <span className="text-[10px] text-gray-500 uppercase">No cover</span>
+                            )}
+                          </a>
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center p-3">
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.title}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                className="max-h-full max-w-full object-contain rounded"
+                              />
+                            ) : (
+                              <span className="text-[10px] text-gray-500 uppercase">No cover</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="p-3.5 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-wider">
+                          <span className="text-amber-500 font-bold">{item.category}</span>
+                          {item.era && (
+                            <span className="text-gray-300 bg-gray-800/80 border border-gray-700 px-1.5 py-0.5 rounded">
+                              {eraLabel(item.era)}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="font-sans text-sm font-black text-white leading-snug line-clamp-2">
+                          {outboundProps ? (
+                            <a {...outboundProps} className="hover:text-amber-400 transition-colors">
+                              {item.title}
+                            </a>
+                          ) : (
+                            item.title
+                          )}
+                        </h3>
+
+                        {item.authorOrBrand && (
+                          <p className="font-sans text-[11px] text-amber-400/90 truncate">
+                            By {item.authorOrBrand}
+                          </p>
+                        )}
+
+                        {desc && (
+                          <p className="font-sans text-[11px] text-gray-400 leading-relaxed line-clamp-2">
+                            {desc}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="px-3.5 pb-3.5 pt-1.5">
+                      {outboundProps ? (
+                        <a
+                          {...outboundProps}
+                          aria-label={`View ${item.title} on Amazon (affiliate link)`}
+                          className="flex items-center justify-center gap-1.5 w-full bg-amber-600 hover:bg-amber-500 text-black font-black py-2 rounded text-[10px] uppercase tracking-wider transition-colors"
+                        >
+                          View on Amazon <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <Link
+                          href="/store"
+                          className="block w-full text-center bg-gray-800 hover:bg-gray-700 text-gray-300 py-2 rounded text-[10px] uppercase font-bold transition-colors"
+                        >
+                          Open in Store →
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-[#0b101b] border border-gray-800 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <p className="text-xs text-gray-400 font-sans">
+                Curated military history books, documentaries, and research gear.
+              </p>
+              <Link
+                href="/store"
+                className="bg-amber-600 hover:bg-amber-500 text-black font-black px-4 py-2 rounded text-xs uppercase tracking-wider shrink-0"
+              >
+                Explore Store →
+              </Link>
+            </div>
+          )}
+
+          <p className="font-sans text-[11px] text-gray-500">
+            <strong className="text-amber-500">Affiliate disclosure:</strong> As an Amazon Associate,
+            Battle Theory earns from qualifying purchases at no extra cost to you.
+          </p>
+        </section>
+      </div>
+
+      {/* 5. Defense news wire */}
       <div className="max-w-6xl mx-auto px-4">
         <section className="space-y-6 bg-[#111827]/70 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
           <div className="flex justify-between items-center border-b border-gray-800 pb-3">
@@ -539,7 +718,7 @@ export default function Home() {
         </section>
       </div>
 
-      {/* 5. Battle maps & tactical archives */}
+      {/* 6. Battle maps & tactical archives */}
       <div className="max-w-6xl mx-auto px-4">
         <section className="space-y-6">
           <div className="flex justify-between items-center border-b border-gray-800 pb-3">
@@ -616,7 +795,7 @@ export default function Home() {
         </section>
       </div>
 
-      {/* 6. About + YouTube + Facebook Community */}
+      {/* 7. About + YouTube + Facebook Community */}
       <div className="max-w-6xl mx-auto px-4">
         <section className="grid md:grid-cols-3 gap-6">
           <div className="bg-[#111827] border border-gray-800 rounded-xl p-6 md:p-8 space-y-3 flex flex-col justify-between">
@@ -659,7 +838,7 @@ export default function Home() {
               rel="noopener noreferrer"
               className="self-start border border-gray-700 bg-gray-800/60 hover:border-amber-500/50 text-white font-bold px-6 py-3 rounded text-xs uppercase tracking-widest transition-all"
             >
-              Visit Facebook →
+              Join community →
             </a>
           </div>
         </section>
