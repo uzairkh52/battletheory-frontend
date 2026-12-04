@@ -40,10 +40,13 @@ export const metadata: Metadata = {
   authors: [{ name: "BattleTheory", url: SITE_URL }],
   creator: "BattleTheory",
   publisher: "BattleTheory",
+  other: {
+    "facebook-domain-verification": "ykfrwqiost92cxaqmqbqeevip1yvpv",
+  },
   openGraph: {
     title: "BattleTheory | High-Performance Military Intelligence",
     description:
-      "Tactical history, interactive battle maps, declassified archives, and modern military tech analysis.",
+      "Tactical history, battle maps, declassified archives, and modern military tech analysis.",
     url: SITE_URL,
     siteName: "BattleTheory",
     images: [
@@ -119,6 +122,10 @@ export default function RootLayout({
         <link rel="icon" href="/fav-icon-512.png" sizes="512x512" type="image/png" />
         <link rel="apple-touch-icon" href="/fav-icon-180.png" sizes="180x180" type="image/png" />
         <meta name="google-adsense-account" content="ca-pub-1624182310549814" />
+        <meta
+          name="facebook-domain-verification"
+          content="ykfrwqiost92cxaqmqbqeevip1yvpv"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(brandJsonLd) }}
