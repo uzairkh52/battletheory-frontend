@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   authors: [{ name: "Battle Theory Command" }],
   creator: "Battle Theory",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  other: {
+    "facebook-domain-verification": "ykfrwqiost92cxaqmqbqeevip1yvpv",
+  },
   openGraph: {
     title: "Battle Theory | High-Performance Military Intelligence",
     description:
