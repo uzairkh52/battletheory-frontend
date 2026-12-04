@@ -17,13 +17,13 @@ export default function LoginPage() {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const { data: session, status } = useSession();
-  const { isAuthenticated, loading, error } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, user, loading, error } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      router.push('/');
+    if (isAuthenticated && !socialLoading) {
+      router.replace(user?.isAdmin ? '/admin' : '/');
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, user, socialLoading, router]);
 
   useEffect(() => {
     const syncOAuthWithBackend = async () => {
@@ -46,8 +46,8 @@ export default function LoginPage() {
       setSocialLoading(null);
 
       if (socialLoginUser.fulfilled.match(resultAction)) {
-        const user = resultAction.payload.user;
-        router.push(user.isAdmin ? '/admin' : '/');
+        const loggedInUser = resultAction.payload.user;
+        router.replace(loggedInUser.isAdmin ? '/admin' : '/');
       } else {
         syncedRef.current = false;
       }
@@ -62,11 +62,11 @@ export default function LoginPage() {
     const resultAction = await dispatch(loginUser({ email, password }));
 
     if (loginUser.fulfilled.match(resultAction)) {
-      const user = resultAction.payload.user;
-      if (user.isAdmin) {
-        router.push('/admin');
+      const loggedInUser = resultAction.payload.user;
+      if (loggedInUser.isAdmin) {
+        router.replace('/admin');
       } else {
-        router.push('/');
+        router.replace('/');
       }
     }
   };
