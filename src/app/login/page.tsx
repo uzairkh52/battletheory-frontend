@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { signIn, useSession } from 'next-auth/react';
 import { AppDispatch, RootState } from '@/store/store';
@@ -44,12 +44,25 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [socialLoading, setSocialLoading] = useState<'google' | 'facebook' | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
   const syncedRef = useRef(false);
 
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session, status } = useSession();
   const { isAuthenticated, user, loading, error } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    const authError = searchParams.get('error');
+    if (authError && !localError) {
+      setLocalError(
+        authError === 'OAuthAccountNotLinked'
+          ? 'This email is already registered with another sign-in method.'
+          : 'OAuth sign-in failed. Please try again.'
+      );
+    }
+  }, [searchParams, localError]);
 
   useEffect(() => {
     if (isAuthenticated && !socialLoading) {
@@ -64,14 +77,27 @@ export default function LoginPage() {
         return;
       }
 
+      const provider = s.provider as 'google' | 'facebook';
+      const idToken = typeof s.idToken === 'string' && s.idToken.trim() ? s.idToken : null;
+      const accessToken =
+        typeof s.accessToken === 'string' && s.accessToken.trim() ? s.accessToken : null;
+
+      if (provider === 'google' && !idToken) {
+        return;
+      }
+      if (provider === 'facebook' && !accessToken) {
+        return;
+      }
+
       syncedRef.current = true;
-      setSocialLoading(s.provider);
+      setLocalError(null);
+      setSocialLoading(provider);
 
       const resultAction = await dispatch(
         socialLoginUser({
-          provider: s.provider,
-          idToken: s.idToken,
-          accessToken: s.accessToken,
+          provider,
+          idToken,
+          accessToken,
         })
       );
 
@@ -82,6 +108,9 @@ export default function LoginPage() {
         router.replace(loggedInUser.isAdmin ? '/admin' : '/');
       } else {
         syncedRef.current = false;
+        setLocalError(
+          (resultAction.payload as string) || 'Social login failed. Please try again.'
+        );
       }
     };
 
@@ -90,6 +119,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalError(null);
 
     const resultAction = await dispatch(loginUser({ email, password }));
 
@@ -104,11 +134,14 @@ export default function LoginPage() {
   };
 
   const handleOAuthClick = async (provider: 'google' | 'facebook') => {
+    setLocalError(null);
+    syncedRef.current = false;
     setSocialLoading(provider);
     await signIn(provider, { callbackUrl: '/login' });
   };
 
   const isBusy = loading || Boolean(socialLoading);
+  const displayError = localError || error;
 
   return (
     <div className="relative flex items-center justify-center min-h-[82vh] px-4 py-12 overflow-hidden">
@@ -138,10 +171,10 @@ export default function LoginPage() {
           </div>
 
           {/* Error Alert */}
-          {error && (
+          {displayError && (
             <div className="flex items-start gap-2.5 p-3.5 bg-red-950/50 border border-red-800/80 text-red-300 text-xs font-mono rounded-lg">
               <span className="mt-0.5 text-red-400 font-bold">!</span>
-              <span>{error}</span>
+              <span>{displayError}</span>
             </div>
           )}
 
