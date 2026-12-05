@@ -215,7 +215,7 @@ export default function Home() {
           <div className="grid md:grid-cols-5 gap-8 items-center">
             <div className="md:col-span-3 space-y-4">
               <span className="text-xs font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/20">
-                [ TACTICAL OPERATIONS ARCHIVE v1.9 ]
+                [ TACTICAL OPERATIONS ARCHIVE v1.10 ]
               </span>
               <h1 className="text-3xl md:text-5xl font-bold text-white tracking-normal leading-tight font-sans">
                 Deep-dive military history & tactical analysis
