@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
@@ -39,7 +39,7 @@ function FacebookIcon({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
-export default function LoginPage() {
+function LoginPageInner() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -145,18 +145,15 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex items-center justify-center min-h-[82vh] px-4 py-12 overflow-hidden">
-      {/* Ambient tactical glow */}
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-64 rounded-full bg-amber-500/10 blur-3xl" />
 
       <div className="relative w-full max-w-md">
-        {/* Top tactical accent bar */}
         <div className="h-1 w-full rounded-t-xl bg-gradient-to-r from-transparent via-amber-500 to-transparent" />
 
         <form
           onSubmit={handleSubmit}
           className="military-card rounded-b-xl rounded-t-none border border-gray-800/90 bg-[#0d1322]/95 backdrop-blur-md p-7 sm:p-8 shadow-2xl shadow-black/60 space-y-5"
         >
-          {/* Header */}
           <div className="text-center space-y-1.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[10px] font-mono uppercase tracking-[0.2em]">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
@@ -170,7 +167,6 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Error Alert */}
           {displayError && (
             <div className="flex items-start gap-2.5 p-3.5 bg-red-950/50 border border-red-800/80 text-red-300 text-xs font-mono rounded-lg">
               <span className="mt-0.5 text-red-400 font-bold">!</span>
@@ -178,7 +174,6 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Email Field */}
           <div className="space-y-1.5">
             <label
               htmlFor="login-email"
@@ -204,7 +199,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Password Field */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label
@@ -249,7 +243,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Primary Submit Button */}
           <button
             type="submit"
             disabled={isBusy}
@@ -265,7 +258,6 @@ export default function LoginPage() {
             )}
           </button>
 
-          {/* Divider */}
           <div className="relative py-1">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-800" />
@@ -275,9 +267,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* OAuth Social Button Kit */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Google Button */}
             <button
               type="button"
               disabled={isBusy}
@@ -297,7 +287,6 @@ export default function LoginPage() {
               )}
             </button>
 
-            {/* Facebook Button */}
             <button
               type="button"
               disabled={isBusy}
@@ -318,7 +307,6 @@ export default function LoginPage() {
             </button>
           </div>
 
-          {/* Footer Link */}
           <div className="pt-2 border-t border-gray-800/70 text-center text-xs text-gray-400">
             Don&apos;t have an account?{' '}
             <Link
@@ -331,5 +319,13 @@ export default function LoginPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[82vh]" />}>
+      <LoginPageInner />
+    </Suspense>
   );
 }
