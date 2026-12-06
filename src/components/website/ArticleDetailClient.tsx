@@ -1,10 +1,10 @@
 'use client';
 
-import styles from "@/styles/component/article/ArticleDetail.module.scss";
+import styles from '@/styles/component/article/ArticleDetail.module.scss';
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Edit3, ShieldAlert } from 'lucide-react';
+import { Edit3, ShieldAlert, Share2, Check, Copy } from 'lucide-react';
 import BookmarkButton from '@/components/website/BookmarkButton';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchArticleBySlug, fetchAllArticles } from '@/store/slices/articleSlice';
@@ -12,6 +12,15 @@ import { fetchArticleBySlug, fetchAllArticles } from '@/store/slices/articleSlic
 const CommentSection = dynamic(() => import('@/components/CommentSection'), {
   ssr: false,
 });
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://battletheory.net';
+
+function getReadingTimeMinutes(htmlOrText?: string): number {
+  if (!htmlOrText) return 1;
+  const plain = htmlOrText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const words = plain ? plain.split(' ').length : 0;
+  return Math.max(1, Math.ceil(words / 220));
+}
 
 export default function ArticleDetailClient({
   slug,
@@ -34,6 +43,7 @@ export default function ArticleDetailClient({
 
   const article = initialArticle || storeArticle;
   const [showAllTags, setShowAllTags] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (slug && !initialArticle) {
@@ -130,6 +140,10 @@ export default function ArticleDetailClient({
   const imageUrl = article.featuredImage || article.imageUrl || article.image;
   const articleId = article._id || article.id;
   const createdDate = article.createdAt ? new Date(article.createdAt) : null;
+  const readingMinutes = getReadingTimeMinutes(article.content || article.summary);
+  const shareUrl = `${SITE_URL}/articles/${article.slug || slug}`;
+  const shareText = `${article.title} — BattleTheory`;
+
   const bookmarkData = {
     itemType: 'article' as const,
     itemId: articleId || article.slug || slug,
@@ -144,6 +158,16 @@ export default function ArticleDetailClient({
     .replace(/\u00AD/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/(>[^<]*)</g, (match: string) => match.replace(/-/g, '&#8209;'));
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <article className={`${styles.articleContainer} max-w-4xl mx-auto my-8 space-y-8 px-4 font-mono relative`}>
@@ -177,13 +201,19 @@ export default function ArticleDetailClient({
       </div>
 
       <div className="flex items-center justify-between text-xs text-gray-500">
-        <div className="flex items-center gap-2">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2">
+          <Link href="/" className="hover:text-amber-500 transition-colors">
+            HOME
+          </Link>
+          <span>/</span>
           <Link href="/articles" className="hover:text-amber-500 transition-colors">
             DOSSIERS
           </Link>
           <span>/</span>
-          <span className="text-amber-500 uppercase">{article.slug || slug}</span>
-        </div>
+          <span className="text-amber-500 uppercase truncate max-w-[180px] sm:max-w-xs">
+            {article.slug || slug}
+          </span>
+        </nav>
 
         {isAdmin && articleId && (
           <Link
@@ -203,7 +233,7 @@ export default function ArticleDetailClient({
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="text-[10px] text-amber-500 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded uppercase font-bold">
             TACTICAL ANALYSIS
           </span>
@@ -214,6 +244,9 @@ export default function ArticleDetailClient({
               month: 'short',
               day: 'numeric',
             })}
+          </span>
+          <span className="text-xs text-amber-400/90 font-bold">
+            • {readingMinutes} MIN READ
           </span>
         </div>
 
@@ -226,6 +259,46 @@ export default function ArticleDetailClient({
             &ldquo;{article.summary}&rdquo;
           </p>
         )}
+
+        {/* Share Bar */}
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <span className="inline-flex items-center gap-1.5 text-[10px] text-gray-400 uppercase font-bold mr-1">
+            <Share2 className="w-3.5 h-3.5 text-amber-500" />
+            Share:
+          </span>
+          <a
+            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[10px] font-bold uppercase px-2.5 py-1 rounded bg-[#1877F2]/15 text-blue-400 border border-blue-500/30 hover:bg-[#1877F2]/25 transition-colors"
+          >
+            Facebook
+          </a>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[10px] font-bold uppercase px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
+          >
+            WhatsApp
+          </a>
+          <a
+            href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[10px] font-bold uppercase px-2.5 py-1 rounded bg-gray-800 text-gray-200 border border-gray-700 hover:border-amber-500/50 transition-colors"
+          >
+            X
+          </a>
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 transition-colors cursor-pointer"
+          >
+            {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+            <span>{copied ? 'Copied' : 'Copy Link'}</span>
+          </button>
+        </div>
 
         {article.tags && article.tags.length > 0 && (
           <div className="flex flex-col gap-2 pt-2">
