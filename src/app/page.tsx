@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Star } from 'lucide-react';
+import { ExternalLink, Star, Play, Users, Shield, Swords, Map, Cpu } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchAllArticles } from '@/store/slices/articleSlice';
 import { fetchNewsList } from '@/store/slices/newsSlice';
@@ -19,6 +19,8 @@ import '@/styles/slider.scss';
 const SITE_URL = 'https://www.battletheory.net';
 const YOUTUBE_URL = 'https://www.youtube.com/channel/UCKGJjeciArs_N-1jbUGtMrg';
 const FACEBOOK_URL = 'https://www.facebook.com/BattleTheory39';
+
+const SLIDER_ARTICLE_LIMIT = 6;
 
 const FALLBACK_BATTLE_IMG =
   'https://images.unsplash.com/photo-1579965101323-8832a84a6b57?w=600&auto=format&fit=crop&q=60';
@@ -38,6 +40,13 @@ const ERA_LABELS: Record<string, string> = {
   'cold-war': 'Cold War',
   modern: 'Modern',
 };
+
+const BRAND_TOPICS = [
+  { icon: Swords, label: 'Legendary battles' },
+  { icon: Users, label: 'Forgotten heroes' },
+  { icon: Cpu, label: 'Military technology' },
+  { icon: Map, label: 'Secret missions' },
+];
 
 const eraLabel = (e?: string) => (e ? ERA_LABELS[e] || e.toUpperCase() : '');
 
@@ -149,6 +158,12 @@ export default function Home() {
     const hasDates = list.some((a: any) => time(a) > 0);
     return hasDates ? list.sort((x: any, y: any) => time(y) - time(x)) : list;
   }, [articles]);
+
+  // Slider mein sirf latest 6 articles
+  const sliderArticles = useMemo(
+    () => sortedArticles.slice(0, SLIDER_ARTICLE_LIMIT),
+    [sortedArticles]
+  );
 
   const heroArticles = useMemo(() => {
     const withImg = sortedArticles.filter((a: any) => hasImage(a));
@@ -352,7 +367,7 @@ export default function Home() {
         </section>
       </div>
 
-      {/* 3. Priority Section: Field Reports, Articles & Related Videos */}
+      {/* 3. Priority Section: Field Reports, Articles & Related Videos (latest 6 only) */}
       <div className="max-w-6xl mx-auto px-4">
         <section className="space-y-6 bg-[#0b1220] border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
           <div className="flex justify-between items-center border-b border-gray-800 pb-3">
@@ -366,119 +381,132 @@ export default function Home() {
 
           {loadingArticles ? (
             <p className="text-xs text-amber-500 animate-pulse py-8 text-center">[ LOADING CLASSIFIED ARCHIVES... ]</p>
-          ) : sortedArticles.length > 0 ? (
-            <Swiper
-              modules={[Autoplay, Navigation, Pagination]}
-              spaceBetween={24}
-              slidesPerView={1}
-              loop={sortedArticles.length > 2}
-              autoplay={{ delay: 4500, disableOnInteraction: false }}
-              pagination={{ clickable: true }}
-              navigation={true}
-              breakpoints={{ 768: { slidesPerView: 2 } }}
-              className="articles-slider pb-12 pt-2 px-10"
-            >
-              {sortedArticles.map((article: any) => {
-                const articleId = String(article._id || article.slug || article.title);
-                const articleLink = `/articles/${article.slug || article._id}`;
-                const image = getArticleImage(article);
-                const categoryName = getArticleCategory(article);
-                const cleanArticleSummary = stripHtml(article.summary || article.description || '');
-                const videoUrl = getArticleVideoUrl(article);
-                const embedUrl = videoUrl ? getYouTubeEmbedUrl(videoUrl) : null;
-                const isVideoOpen = activeVideoArticleId === articleId;
+          ) : sliderArticles.length > 0 ? (
+            <>
+              <Swiper
+                modules={[Autoplay, Navigation, Pagination]}
+                spaceBetween={24}
+                slidesPerView={1}
+                loop={sliderArticles.length > 2}
+                autoplay={{ delay: 4500, disableOnInteraction: false }}
+                pagination={{ clickable: true }}
+                navigation={true}
+                breakpoints={{ 768: { slidesPerView: 2 } }}
+                className="articles-slider pb-12 pt-2 px-10"
+              >
+                {sliderArticles.map((article: any) => {
+                  const articleId = String(article._id || article.slug || article.title);
+                  const articleLink = `/articles/${article.slug || article._id}`;
+                  const image = getArticleImage(article);
+                  const categoryName = getArticleCategory(article);
+                  const cleanArticleSummary = stripHtml(article.summary || article.description || '');
+                  const videoUrl = getArticleVideoUrl(article);
+                  const embedUrl = videoUrl ? getYouTubeEmbedUrl(videoUrl) : null;
+                  const isVideoOpen = activeVideoArticleId === articleId;
 
-                return (
-                  <SwiperSlide key={articleId}>
-                    <div className="flex flex-col gap-4 bg-[#111827] p-5 rounded-lg border border-gray-800 hover:border-amber-500/50 transition-all h-full justify-between">
-                      {isVideoOpen && videoUrl ? (
-                        <div className="space-y-2">
-                          <div className="relative w-full aspect-video rounded overflow-hidden border border-amber-500/40 bg-black">
-                            {embedUrl ? (
-                              <iframe
-                                src={embedUrl}
-                                title={article.title}
-                                className="w-full h-full"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                              />
-                            ) : isDirectVideoFile(videoUrl) ? (
-                              <video src={videoUrl} controls autoPlay className="w-full h-full object-cover" />
-                            ) : (
-                              <div className="flex flex-col items-center justify-center h-full p-4 text-center space-y-2">
-                                <p className="text-xs text-gray-300 font-sans">
-                                  Watch the related briefing video on external player:
-                                </p>
-                                <a
-                                  href={videoUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="bg-amber-600 hover:bg-amber-500 text-black font-black px-4 py-2 rounded text-xs uppercase"
-                                >
-                                  Open Video →
-                                </a>
-                              </div>
-                            )}
+                  return (
+                    <SwiperSlide key={articleId}>
+                      <div className="flex flex-col gap-4 bg-[#111827] p-5 rounded-lg border border-gray-800 hover:border-amber-500/50 transition-all h-full justify-between">
+                        {isVideoOpen && videoUrl ? (
+                          <div className="space-y-2">
+                            <div className="relative w-full aspect-video rounded overflow-hidden border border-amber-500/40 bg-black">
+                              {embedUrl ? (
+                                <iframe
+                                  src={embedUrl}
+                                  title={article.title}
+                                  className="w-full h-full"
+                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                  allowFullScreen
+                                />
+                              ) : isDirectVideoFile(videoUrl) ? (
+                                <video src={videoUrl} controls autoPlay className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="flex flex-col items-center justify-center h-full p-4 text-center space-y-2">
+                                  <p className="text-xs text-gray-300 font-sans">
+                                    Watch the related briefing video on external player:
+                                  </p>
+                                  <a
+                                    href={videoUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="bg-amber-600 hover:bg-amber-500 text-black font-black px-4 py-2 rounded text-xs uppercase"
+                                  >
+                                    Open Video →
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex justify-between items-center text-[11px]">
+                              <span className="text-amber-400 font-bold uppercase">Related Video</span>
+                              <button
+                                type="button"
+                                onClick={() => setActiveVideoArticleId(null)}
+                                className="text-gray-400 hover:text-white underline"
+                              >
+                                Back to Article Preview
+                              </button>
+                            </div>
                           </div>
-                          <div className="flex justify-between items-center text-[11px]">
-                            <span className="text-amber-400 font-bold uppercase">Related Video</span>
+                        ) : (
+                          <div className="flex flex-col sm:flex-row gap-4 items-start">
+                            <Link href={articleLink} className="w-full sm:w-36 h-28 shrink-0 block overflow-hidden rounded bg-black/40">
+                              <img
+                                src={image}
+                                alt={article.title}
+                                loading="lazy"
+                                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                              />
+                            </Link>
+                            <div className="space-y-2 flex-1 min-w-0">
+                              <span className="text-[9px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded uppercase font-bold inline-block">
+                                {categoryName}
+                              </span>
+                              <h3 className="text-base font-bold text-white font-sans line-clamp-2 leading-snug">
+                                <Link href={articleLink} className="hover:text-amber-500 transition-colors">
+                                  {article.title}
+                                </Link>
+                              </h3>
+                              <p className="text-xs text-gray-400 font-sans line-clamp-2 leading-relaxed">
+                                {cleanArticleSummary || 'Tactical research article analysis...'}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="pt-3 border-t border-gray-800/80 flex items-center justify-between gap-3">
+                          <Link
+                            href={articleLink}
+                            className="inline-block text-[11px] font-bold text-amber-500 hover:underline"
+                          >
+                            Read Analysis →
+                          </Link>
+                          {videoUrl && (
                             <button
                               type="button"
-                              onClick={() => setActiveVideoArticleId(null)}
-                              className="text-gray-400 hover:text-white underline"
+                              onClick={() => setActiveVideoArticleId(isVideoOpen ? null : articleId)}
+                              className="text-[11px] font-bold text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 rounded transition-colors"
                             >
-                              Back to Article Preview
+                              {isVideoOpen ? 'Close Video' : '▶ Related Video'}
                             </button>
-                          </div>
+                          )}
                         </div>
-                      ) : (
-                        <div className="flex flex-col sm:flex-row gap-4 items-start">
-                          <Link href={articleLink} className="w-full sm:w-36 h-28 shrink-0 block overflow-hidden rounded bg-black/40">
-                            <img
-                              src={image}
-                              alt={article.title}
-                              loading="lazy"
-                              className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                            />
-                          </Link>
-                          <div className="space-y-2 flex-1 min-w-0">
-                            <span className="text-[9px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded uppercase font-bold inline-block">
-                              {categoryName}
-                            </span>
-                            <h3 className="text-base font-bold text-white font-sans line-clamp-2 leading-snug">
-                              <Link href={articleLink} className="hover:text-amber-500 transition-colors">
-                                {article.title}
-                              </Link>
-                            </h3>
-                            <p className="text-xs text-gray-400 font-sans line-clamp-2 leading-relaxed">
-                              {cleanArticleSummary || 'Tactical research article analysis...'}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="pt-3 border-t border-gray-800/80 flex items-center justify-between gap-3">
-                        <Link
-                          href={articleLink}
-                          className="inline-block text-[11px] font-bold text-amber-500 hover:underline"
-                        >
-                          Read Analysis →
-                        </Link>
-                        {videoUrl && (
-                          <button
-                            type="button"
-                            onClick={() => setActiveVideoArticleId(isVideoOpen ? null : articleId)}
-                            className="text-[11px] font-bold text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 rounded transition-colors"
-                          >
-                            {isVideoOpen ? 'Close Video' : '▶ Related Video'}
-                          </button>
-                        )}
                       </div>
-                    </div>
-                  </SwiperSlide>
-                );
-              })}
-            </Swiper>
+                    </SwiperSlide>
+                  );
+                })}
+              </Swiper>
+
+              {sortedArticles.length > SLIDER_ARTICLE_LIMIT && (
+                <div className="text-center pt-2">
+                  <Link
+                    href="/articles"
+                    className="inline-block border border-amber-500/40 text-amber-500 hover:bg-amber-500 hover:text-black px-6 py-2.5 rounded text-xs font-bold uppercase tracking-widest transition-all"
+                  >
+                    View all {sortedArticles.length} articles →
+                  </Link>
+                </div>
+              )}
+            </>
           ) : (
             <p className="text-xs text-gray-500 py-4 text-center">No articles found in archive.</p>
           )}
@@ -795,51 +823,104 @@ export default function Home() {
         </section>
       </div>
 
-      {/* 7. About + YouTube + Facebook Community */}
+      {/* 7. Brand: About + YouTube + Facebook */}
       <div className="max-w-6xl mx-auto px-4">
-        <section className="grid md:grid-cols-3 gap-6">
-          <div className="bg-[#111827] border border-gray-800 rounded-xl p-6 md:p-8 space-y-3 flex flex-col justify-between">
-            <div className="space-y-3">
-              <h2 className="text-lg font-bold text-white tracking-normal font-sans">About BattleTheory</h2>
-              <p className="text-gray-300 text-sm font-sans leading-relaxed">
-                BattleTheory tells stories from military history, with a focus on World War II: legendary battles,
-                forgotten heroes, military technology, secret missions, and the commanders and strategies that shaped them.
-              </p>
-            </div>
+        <section className="relative rounded-2xl border border-amber-500/20 bg-gradient-to-br from-[#0b1220] via-[#111827] to-[#0b1220] p-6 md:p-10 overflow-hidden shadow-2xl">
+          {/* glow background */}
+          <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-red-500/10 blur-3xl" />
+
+          {/* Heading */}
+          <div className="relative text-center max-w-2xl mx-auto space-y-3 mb-10">
+            <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/20">
+              [ WHO WE ARE ]
+            </span>
+            <h2 className="text-2xl md:text-4xl font-black text-white font-sans leading-tight">
+              History told like <span className="text-amber-500">it happened</span>
+            </h2>
+            <p className="text-gray-400 text-sm font-sans leading-relaxed">
+              Articles, video briefings, battle maps and a 60K+ community — all in one place.
+            </p>
           </div>
 
-          <div className="bg-[#111827] border border-gray-800 rounded-xl p-6 md:p-8 space-y-3 flex flex-col justify-between">
-            <div className="space-y-3">
-              <h2 className="text-lg font-bold text-white tracking-normal font-sans">Watch on YouTube</h2>
-              <p className="text-gray-300 text-sm font-sans leading-relaxed">
-                The same battles in video form. New briefings are posted on the BattleTheory channel.
-              </p>
-            </div>
-            <a
-              href={YOUTUBE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="self-start bg-amber-600 hover:bg-amber-500 text-black font-black px-6 py-3 rounded text-xs uppercase tracking-widest transition-all"
-            >
-              Open channel →
-            </a>
-          </div>
+          <div className="relative grid lg:grid-cols-5 gap-6">
+            {/* About - big card */}
+            <div className="lg:col-span-3 bg-black/40 border border-gray-800 hover:border-amber-500/40 rounded-xl p-6 md:p-8 flex flex-col justify-between gap-6 transition-colors">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <span className="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+                    <Shield className="w-5 h-5 text-amber-500" />
+                  </span>
+                  <h3 className="text-xl font-black text-white font-sans">About BattleTheory</h3>
+                </div>
+                <p className="text-gray-300 text-sm md:text-base font-sans leading-relaxed">
+                  BattleTheory tells stories from military history, with a focus on World War II:
+                  legendary battles, forgotten heroes, military technology, secret missions, and the
+                  commanders and strategies that shaped them.
+                </p>
+              </div>
 
-          <div className="bg-[#111827] border border-gray-800 rounded-xl p-6 md:p-8 space-y-3 flex flex-col justify-between relative overflow-hidden">
-            <div className="space-y-3">
-              <h2 className="text-lg font-bold text-white tracking-normal font-sans">Join on Facebook</h2>
-              <p className="text-gray-300 text-sm font-sans leading-relaxed">
-                Daily historical dispatches, battle breakdowns, and community discussions on BattleTheory.
-              </p>
+              <ul className="grid grid-cols-2 gap-3">
+                {BRAND_TOPICS.map(({ icon: Icon, label }) => (
+                  <li
+                    key={label}
+                    className="flex items-center gap-2 text-xs text-gray-300 font-sans bg-[#111827] border border-gray-800 rounded-lg px-3 py-2.5"
+                  >
+                    <Icon className="w-4 h-4 text-amber-500 shrink-0" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <a
-              href={FACEBOOK_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="self-start border border-gray-700 bg-gray-800/60 hover:border-amber-500/50 text-white font-bold px-6 py-3 rounded text-xs uppercase tracking-widest transition-all"
-            >
-              Join community →
-            </a>
+
+            {/* Right column: YouTube + Facebook */}
+            <div className="lg:col-span-2 flex flex-col gap-6">
+              {/* YouTube */}
+              <a
+                href={YOUTUBE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex-1 overflow-hidden rounded-xl border border-red-500/30 hover:border-red-500/70 bg-gradient-to-br from-red-950/50 to-[#111827] p-6 transition-all hover:-translate-y-0.5"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-black text-white font-sans">Watch on YouTube</h3>
+                    <p className="text-gray-300 text-xs font-sans leading-relaxed">
+                      The same battles in video form. New briefings are posted on the BattleTheory channel.
+                    </p>
+                  </div>
+                  <span className="shrink-0 w-12 h-12 rounded-full bg-red-600 group-hover:bg-red-500 flex items-center justify-center shadow-lg shadow-red-600/30 transition-colors">
+                    <Play className="w-5 h-5 text-white" fill="currentColor" />
+                  </span>
+                </div>
+                <span className="mt-4 inline-block bg-red-600 group-hover:bg-red-500 text-white font-black px-5 py-2.5 rounded text-xs uppercase tracking-widest transition-colors">
+                  Open channel →
+                </span>
+              </a>
+
+              {/* Facebook */}
+              <a
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex-1 overflow-hidden rounded-xl border border-blue-500/30 hover:border-blue-500/70 bg-gradient-to-br from-blue-950/50 to-[#111827] p-6 transition-all hover:-translate-y-0.5"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-black text-white font-sans">Join on Facebook</h3>
+                    <p className="text-gray-300 text-xs font-sans leading-relaxed">
+                      Daily historical dispatches, battle breakdowns, and community discussions on BattleTheory.
+                    </p>
+                  </div>
+                  <span className="shrink-0 w-12 h-12 rounded-full bg-blue-600 group-hover:bg-blue-500 flex items-center justify-center shadow-lg shadow-blue-600/30 transition-colors">
+                    <Users className="w-5 h-5 text-white" />
+                  </span>
+                </div>
+                <span className="mt-4 inline-block bg-blue-600 group-hover:bg-blue-500 text-white font-black px-5 py-2.5 rounded text-xs uppercase tracking-widest transition-colors">
+                  Join community →
+                </span>
+              </a>
+            </div>
           </div>
         </section>
       </div>
