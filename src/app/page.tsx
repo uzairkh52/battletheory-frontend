@@ -225,7 +225,7 @@ export default function Home() {
       />
 
       {/* 1. Hero: Top 3 Latest Articles + Related Video */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="relative rounded-xl border border-amber-500/20 bg-gradient-to-r from-gray-900 via-[#111827] to-gray-900 p-8 md:p-12 overflow-hidden shadow-2xl">
           <div className="grid md:grid-cols-5 gap-8 items-center">
             <div className="md:col-span-3 space-y-4">
@@ -347,7 +347,7 @@ export default function Home() {
       </div>
 
       {/* 2. Browse by era */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-4">
           <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans">
             Browse by era
@@ -368,7 +368,7 @@ export default function Home() {
       </div>
 
       {/* 3. Priority Section: Field Reports, Articles & Related Videos (latest 6 only) */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6 bg-[#0b1220] border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
           <div className="flex justify-between items-center border-b border-gray-800 pb-3">
             <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
@@ -514,7 +514,7 @@ export default function Home() {
       </div>
 
       {/* 4. Reading Room & Armory (Store Section Below Articles) */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6 bg-[#111827]/80 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-800 pb-3">
             <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
@@ -673,7 +673,7 @@ export default function Home() {
       </div>
 
       {/* 5. Defense news wire */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6 bg-[#111827]/70 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
           <div className="flex justify-between items-center border-b border-gray-800 pb-3">
             <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
@@ -747,7 +747,7 @@ export default function Home() {
       </div>
 
       {/* 6. Battle maps & tactical archives */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6">
           <div className="flex justify-between items-center border-b border-gray-800 pb-3">
             <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
@@ -824,7 +824,7 @@ export default function Home() {
       </div>
 
       {/* 7. Brand: About + YouTube + Facebook */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="relative rounded-2xl border border-amber-500/20 bg-gradient-to-br from-[#0b1220] via-[#111827] to-[#0b1220] p-6 md:p-10 overflow-hidden shadow-2xl">
           {/* glow background */}
           <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl" />
