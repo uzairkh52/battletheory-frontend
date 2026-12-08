@@ -42,6 +42,7 @@ export const metadata: Metadata = {
   publisher: "BattleTheory",
   other: {
     "facebook-domain-verification": "ykfrwqiost92cxaqmqbqeevip1yvpv",
+    "p:domain_verify": "a0d5f19f62cfdcc1f3791c3635fd7fe8",
   },
   openGraph: {
     title: "BattleTheory | High-Performance Military Intelligence",
@@ -125,6 +126,10 @@ export default function RootLayout({
         <meta
           name="facebook-domain-verification"
           content="ykfrwqiost92cxaqmqbqeevip1yvpv"
+        />
+        <meta
+          name="p:domain_verify"
+          content="a0d5f19f62cfdcc1f3791c3635fd7fe8"
         />
         <script
           type="application/ld+json"
