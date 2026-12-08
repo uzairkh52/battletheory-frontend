@@ -72,7 +72,29 @@ const Icons = {
   ),
 };
 
-function NavbarContent() {
+// Sirf search params ke liye alag Suspense component
+function SearchQuerySync({
+  pathname,
+  setSearchQuery,
+}: {
+  pathname: string | null;
+  setSearchQuery: (val: string) => void;
+}) {
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const q = searchParams.get('q');
+    if (q) {
+      setSearchQuery(q);
+    } else if (pathname !== '/search') {
+      setSearchQuery('');
+    }
+  }, [searchParams, pathname, setSearchQuery]);
+
+  return null;
+}
+
+export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -83,7 +105,6 @@ function NavbarContent() {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   const { user, isAuthenticated } = useAppSelector((state) => state.auth);
   const bookmarks = useAppSelector((state: any) => state.bookmarks?.items || []);
@@ -91,8 +112,8 @@ function NavbarContent() {
   const articlesList = useAppSelector((state: any) => state.articles?.articles || state.articles?.items || []);
 
   const navLinks = [
-    { name: 'Battles', path: '/battles', icon: Icons.Battle },
     { name: 'Articles', path: '/articles', icon: Icons.Articles },
+    { name: 'Battles', path: '/battles', icon: Icons.Battle },
     { name: 'Defense News', path: '/news', icon: Icons.News },
     { name: 'Store', path: '/store', icon: Icons.Store },
     { name: 'About', path: '/about', icon: Icons.About },
@@ -143,15 +164,6 @@ function NavbarContent() {
   }, [pathname]);
 
   useEffect(() => {
-    const q = searchParams.get('q');
-    if (q) {
-      setSearchQuery(q);
-    } else if (pathname !== '/search') {
-      setSearchQuery('');
-    }
-  }, [searchParams, pathname]);
-
-  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);
@@ -189,7 +201,14 @@ function NavbarContent() {
 
   return (
     <>
-      <nav className="flex justify-between items-center py-3 px-4 md:px-6 bg-[#0b0f19] border-b border-gray-800/80 relative z-40 font-mono">
+      <Suspense fallback={null}>
+        <SearchQuerySync pathname={pathname} setSearchQuery={setSearchQuery} />
+      </Suspense>
+
+      <nav
+        aria-label="Primary Navigation"
+        className="flex justify-between items-center py-3 px-4 md:px-6 bg-[#0b0f19] border-b border-gray-800/80 relative z-40 font-mono"
+      >
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2 focus:outline-none">
             <Image
@@ -479,13 +498,5 @@ function NavbarContent() {
         </div>
       </div>
     </>
-  );
-}
-
-export default function Navbar() {
-  return (
-    <Suspense fallback={<div className="bg-[#0b0f19] h-16 border-b border-gray-800" />}>
-      <NavbarContent />
-    </Suspense>
   );
 }

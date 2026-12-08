@@ -31,10 +31,11 @@ export default function Footer() {
         <div>
           <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Navigation</h4>
           <ul className="space-y-2 text-xs">
-            <li><Link href="/about" className="hover:text-amber-500 transition-colors">About</Link></li>
-            <li><Link href="/battles" className="hover:text-amber-500 transition-colors">Battle Maps</Link></li>
             <li><Link href="/articles" className="hover:text-amber-500 transition-colors">Articles</Link></li>
+            <li><Link href="/battles" className="hover:text-amber-500 transition-colors">Battles</Link></li>
             <li><Link href="/news" className="hover:text-amber-500 transition-colors">Defense News</Link></li>
+            <li><Link href="/store" className="hover:text-amber-500 transition-colors">Store</Link></li>
+            <li><Link href="/about" className="hover:text-amber-500 transition-colors">About</Link></li>
           </ul>
         </div>
 
@@ -42,7 +43,7 @@ export default function Footer() {
           <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Legal & Contact</h4>
           <ul className="space-y-2 text-xs">
             <li><Link href="/privacy-policy" className="hover:text-amber-500 transition-colors">Privacy Policy</Link></li>
-            <li><Link href="/terms" className="hover:text-amber-500 transition-colors">Terms</Link></li>
+            <li><Link href="/terms" className="hover:text-amber-500 transition-colors">Terms of Service</Link></li>
             <li><Link href="/contact" className="hover:text-amber-500 transition-colors">Contact</Link></li>
           </ul>
         </div>

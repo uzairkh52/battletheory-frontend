@@ -20,6 +20,7 @@ import {
   setSelectedNews,
   NewsItem,
 } from '@/store/slices/newsSlice';
+import Breadcrumbs from '@/components/website/Breadcrumbs';
 
 interface NewsDetailClientProps {
   slugProp?: string;
@@ -150,7 +151,7 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
 
   if (!selectedNews && detailLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 flex items-center justify-center gap-3 font-mono text-xs text-gray-400">
+      <div className="max-w-6xl mx-auto px-4 py-16 flex items-center justify-center gap-3 font-mono text-xs text-gray-400">
         <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
         Loading briefing...
       </div>
@@ -159,13 +160,13 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
 
   if (!selectedNews && error) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4 font-mono">
+      <div className="max-w-6xl mx-auto px-4 py-16 text-center space-y-4 font-mono">
         <p className="text-sm text-red-400">{error || 'Briefing not found.'}</p>
         <Link
           href="/news"
           className="inline-flex items-center gap-2 text-xs uppercase text-amber-500 hover:underline"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to News
+          <ArrowLeft className="w-4 h-4" /> Back to Defense News
         </Link>
       </div>
     );
@@ -213,7 +214,7 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
   return (
     <article
       style={normalWrapStyle}
-      className="news-article-body max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-8 text-white overflow-x-hidden min-w-0 font-mono"
+      className="news-article-body max-w-6xl mx-auto px-4 py-6 sm:py-10 space-y-8 text-white overflow-x-hidden min-w-0 font-mono"
     >
       <style>{`
         .news-article-body,
@@ -237,28 +238,21 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
         }
       `}</style>
 
+      <Breadcrumbs
+        items={[
+          { label: 'Defense News', href: '/news' },
+          { label: selectedNews.title || selectedNews.slug || slug || 'Briefing' },
+        ]}
+      />
+
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/news"
           className="inline-flex items-center gap-1.5 font-mono text-xs uppercase text-amber-500 hover:text-amber-400 font-bold tracking-wider transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Defense Wires
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Defense News
         </Link>
       </div>
-
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500">
-        <Link href="/" className="hover:text-amber-500 transition-colors">
-          HOME
-        </Link>
-        <span>/</span>
-        <Link href="/news" className="hover:text-amber-500 transition-colors">
-          NEWS
-        </Link>
-        <span>/</span>
-        <span className="text-amber-500 uppercase truncate max-w-[180px] sm:max-w-xs">
-          {selectedNews.slug || slug}
-        </span>
-      </nav>
 
       <header className="space-y-4 border-b border-gray-800 pb-6 min-w-0">
         <div className="flex items-center gap-2 text-amber-500 mb-1">
@@ -349,7 +343,7 @@ export default function NewsDetailClient({ slugProp, initialNews }: NewsDetailCl
       </header>
 
       {image && (
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-gray-800 bg-gray-900">
+        <div className="relative w-full aspect-video max-h-[460px] rounded-lg overflow-hidden border border-gray-800 bg-gray-900">
           <img
             src={image}
             alt={imageAlt}

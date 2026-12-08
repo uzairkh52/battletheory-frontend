@@ -6,6 +6,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Edit3, ShieldAlert, Share2, Check, Copy } from 'lucide-react';
 import BookmarkButton from '@/components/website/BookmarkButton';
+import Breadcrumbs from '@/components/website/Breadcrumbs';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchArticleBySlug, fetchAllArticles } from '@/store/slices/articleSlice';
 
@@ -63,7 +64,7 @@ export default function ArticleDetailClient({
     }
   }, [article]);
 
-  // WordPress-style Related Articles (exclude current article, rank by shared tags/category)
+  // Related Articles (exclude current article, rank by shared tags/category)
   const relatedArticles = useMemo(() => {
     if (!article || !Array.isArray(articles) || articles.length === 0) return [];
 
@@ -118,7 +119,7 @@ export default function ArticleDetailClient({
 
   if (!article && error) {
     return (
-      <div className="max-w-3xl mx-auto my-12 p-8 bg-[#111827] border border-red-900/50 rounded-lg text-center space-y-4 font-mono">
+      <div className="max-w-6xl mx-auto my-12 p-8 bg-[#111827] border border-red-900/50 rounded-lg text-center space-y-4 font-mono">
         <h2 className="text-xl font-black text-red-400 uppercase tracking-wider">
           CLASSIFIED RECORD NOT FOUND
         </h2>
@@ -129,7 +130,7 @@ export default function ArticleDetailClient({
           href="/articles"
           className="inline-block px-4 py-2 bg-amber-600 text-black text-xs font-bold uppercase rounded hover:bg-amber-500 transition-colors"
         >
-          Return to Strategic Dossiers
+          Return to Articles
         </Link>
       </div>
     );
@@ -170,7 +171,7 @@ export default function ArticleDetailClient({
   };
 
   return (
-    <article className={`${styles.articleContainer} max-w-4xl mx-auto my-8 space-y-8 px-4 font-mono relative`}>
+    <article className={`${styles.articleContainer} max-w-6xl mx-auto my-8 space-y-8 px-4 font-mono relative`}>
       {isAdmin && (
         <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 flex items-center justify-between shadow-lg backdrop-blur-sm sticky top-4 z-40">
           <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase">
@@ -189,40 +190,22 @@ export default function ArticleDetailClient({
         </div>
       )}
 
+      <Breadcrumbs
+        items={[
+          { label: 'Articles', href: '/articles' },
+          { label: article.title || article.slug || slug },
+        ]}
+      />
+
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/articles"
           className="inline-flex items-center gap-2 text-xs text-amber-500 hover:text-amber-400 font-bold uppercase tracking-wider transition-colors"
         >
-          <span>←</span> Back to Strategic Dossiers
+          <span>←</span> Back to Articles
         </Link>
 
         <BookmarkButton {...bookmarkData} />
-      </div>
-
-      <div className="flex items-center justify-between text-xs text-gray-500">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2">
-          <Link href="/" className="hover:text-amber-500 transition-colors">
-            HOME
-          </Link>
-          <span>/</span>
-          <Link href="/articles" className="hover:text-amber-500 transition-colors">
-            DOSSIERS
-          </Link>
-          <span>/</span>
-          <span className="text-amber-500 uppercase truncate max-w-[180px] sm:max-w-xs">
-            {article.slug || slug}
-          </span>
-        </nav>
-
-        {isAdmin && articleId && (
-          <Link
-            href={`/admin/articles/edit/${articleId}`}
-            className="text-amber-500 hover:text-amber-400 text-[11px] font-bold uppercase underline flex items-center gap-1"
-          >
-            <Edit3 className="w-3 h-3" /> Edit Intel
-          </Link>
-        )}
       </div>
 
       <header className="border-b border-gray-800 pb-6 space-y-4">
@@ -246,7 +229,7 @@ export default function ArticleDetailClient({
             })}
           </span>
           <span className="text-xs text-amber-400/90 font-bold">
-            • {readingMinutes} MIN READ
+            · {readingMinutes} MIN READ
           </span>
         </div>
 
@@ -335,7 +318,7 @@ export default function ArticleDetailClient({
       </header>
 
       {imageUrl && (
-        <div className="w-full h-72 md:h-96 relative rounded-lg overflow-hidden border border-gray-800 bg-gray-900">
+        <div className="w-full h-72 md:h-[440px] relative rounded-lg overflow-hidden border border-gray-800 bg-gray-900">
           <img
             src={imageUrl}
             alt={article.title}
@@ -368,13 +351,13 @@ export default function ArticleDetailClient({
             TACTICAL VIDEO FOOTAGE
           </h2>
           <div
-            className="w-full flex justify-center [&>iframe]:w-full [&>iframe]:max-w-2xl [&>iframe]:aspect-video [&>iframe]:rounded-lg"
+            className="w-full flex justify-center [&>iframe]:w-full [&>iframe]:max-w-3xl [&>iframe]:aspect-video [&>iframe]:rounded-lg"
             dangerouslySetInnerHTML={{ __html: article.videoEmbed }}
           />
         </div>
       )}
 
-      {/* Related Articles (WordPress Style) */}
+      {/* Related Articles */}
       {relatedArticles.length > 0 && (
         <section className="bg-[#111827] border border-gray-800 rounded-lg p-6 md:p-8 space-y-5">
           <div className="flex items-center justify-between border-b border-gray-800 pb-3">

@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Search, X, Star, BookOpen, ExternalLink, RefreshCw } from 'lucide-react';
+import { Search, X, BookOpen, ExternalLink, RefreshCw } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchProducts, trackProductClick, Product } from '@/store/slices/productSlice';
+import Breadcrumbs from '@/components/website/Breadcrumbs';
 
 const PAGE_SIZE = 12;
 
@@ -62,8 +63,6 @@ function ProductCard({ item, onOutbound }: { item: Product; onOutbound: (id: str
 
   const description = clean(item.description);
   const note = clean(item.whyWeRecommend);
-  const rating = Number(item.rating);
-  const hasRating = Number.isFinite(rating) && rating > 0;
   const isLongDesc = description.length > 85;
 
   const linkProps = item.affiliateUrl
@@ -82,7 +81,6 @@ function ProductCard({ item, onOutbound }: { item: Product; onOutbound: (id: str
       <div className="relative w-24 sm:w-full shrink-0 sm:h-40 self-stretch bg-black/60 border-r sm:border-r-0 sm:border-b border-gray-800 overflow-hidden">
         {item.isFeatured && (
           <span className="absolute top-1.5 left-1.5 z-10 inline-flex items-center gap-1 bg-amber-600 text-black text-[9px] font-black px-1.5 py-0.5 rounded uppercase pointer-events-none">
-            <Star className="w-2.5 h-2.5" fill="currentColor" />
             <span>Pick</span>
           </span>
         )}
@@ -111,7 +109,6 @@ function ProductCard({ item, onOutbound }: { item: Product; onOutbound: (id: str
               {eraLabel(item.era)}
             </span>
           )}
-         
         </div>
 
         {/* Title (Clickable) */}
@@ -297,27 +294,26 @@ export default function StoreClient() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 sm:py-10 space-y-6 sm:space-y-8 font-mono text-white">
-      {/* Header */}
-      <header className="relative rounded-xl border border-amber-500/25 bg-gradient-to-br from-gray-900 via-[#111827] to-gray-900 p-5 sm:p-8 overflow-hidden space-y-4">
-        <div className="absolute -top-20 -right-20 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative space-y-3">
-          <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/20">
-            [ Curated library &amp; gear ]
-          </span>
-          <h1 className="font-sans text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight leading-tight">
-            Reading Room &amp; Armory
-          </h1>
-          <p className="font-sans text-gray-400 text-sm max-w-2xl leading-relaxed">
-            Military history books, documentaries and collectibles we use in our own research,
-            picked by hand.
-          </p>
-          <p className="font-sans text-[11px] text-gray-400 bg-black/40 border border-gray-800 rounded-lg px-3 py-2">
-            <strong className="text-amber-500">Affiliate disclosure:</strong> As an Amazon Associate,
-            Battle Theory earns from qualifying purchases at no extra cost to you.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-6 font-mono text-white">
+      <Breadcrumbs items={[{ label: 'Store' }]} />
+
+      {/* Compact Header */}
+      <header className="relative rounded-xl border border-gray-800 bg-[#111827] p-5 sm:p-6 overflow-hidden space-y-2.5">
+        <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-amber-500">
+          Curated Library &amp; Armory
+        </span>
+        <h1 className="font-sans text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight leading-tight">
+          Reading Room &amp; Armory
+        </h1>
+        <p className="font-sans text-gray-400 text-xs sm:text-sm max-w-2xl leading-relaxed">
+          Military history books, documentaries and collectibles we use in our own research, picked by hand.
+        </p>
       </header>
+
+      <p className="font-sans text-[11px] text-gray-400 bg-[#111827]/70 border border-gray-800 rounded-lg px-3.5 py-2">
+        <strong className="text-amber-500">Affiliate disclosure:</strong> As an Amazon Associate,
+        Battle Theory earns from qualifying purchases at no extra cost to you.
+      </p>
 
       {/* Filters */}
       <section className="space-y-3" aria-label="Filters">

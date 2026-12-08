@@ -10,6 +10,7 @@ import {
   clearBattleState,
 } from '@/store/slices/battleSlice';
 import CommentSection from '@/components/CommentSection';
+import Breadcrumbs from '@/components/website/Breadcrumbs';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://battletheory.net';
 
@@ -108,7 +109,7 @@ export default function BattleDetailClient({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto my-12 px-4 flex flex-col items-center justify-center min-h-[50vh] space-y-3 font-mono">
+      <div className="max-w-7xl mx-auto my-12 px-6 flex flex-col items-center justify-center min-h-[50vh] space-y-3 font-mono">
         <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
         <p className="text-xs text-amber-500 animate-pulse">
           [ DECRYPTING CLASSIFIED BATTLE DATA... ]
@@ -119,19 +120,21 @@ export default function BattleDetailClient({ slug }: { slug: string }) {
 
   if (error || !battle) {
     return (
-      <div className="max-w-3xl mx-auto my-12 p-8 bg-[#111827] border border-red-900/50 rounded-lg text-center space-y-4 font-mono text-white">
-        <h2 className="text-xl font-black text-red-400 uppercase tracking-wider">
-          CLASSIFIED RECORD NOT FOUND
-        </h2>
-        <p className="text-xs text-gray-400">
-          {error || 'Battle records not found.'}
-        </p>
-        <Link
-          href="/battles"
-          className="inline-block px-4 py-2 bg-amber-600 text-black text-xs font-bold uppercase rounded hover:bg-amber-500 transition-colors"
-        >
-          Return to Battle Archive
-        </Link>
+      <div className="max-w-7xl mx-auto my-12 px-6 font-mono text-white">
+        <div className="p-8 bg-[#111827] border border-red-900/50 rounded-lg text-center space-y-4">
+          <h2 className="text-xl font-black text-red-400 uppercase tracking-wider">
+            CLASSIFIED RECORD NOT FOUND
+          </h2>
+          <p className="text-xs text-gray-400">
+            {error || 'Battle records not found.'}
+          </p>
+          <Link
+            href="/battles"
+            className="inline-block px-4 py-2 bg-amber-600 text-black text-xs font-bold uppercase rounded hover:bg-amber-500 transition-colors"
+          >
+            Return to Battle Archive
+          </Link>
+        </div>
       </div>
     );
   }
@@ -173,7 +176,14 @@ export default function BattleDetailClient({ slug }: { slug: string }) {
   };
 
   return (
-    <article className="max-w-4xl mx-auto my-8 px-4 space-y-8 font-mono text-white">
+    <article className="max-w-7xl mx-auto my-8 px-6 space-y-8 font-mono text-white">
+      <Breadcrumbs
+        items={[
+          { label: 'Battles', href: '/battles' },
+          { label: battleTitle || battle.slug || slug },
+        ]}
+      />
+
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/battles"
@@ -183,20 +193,6 @@ export default function BattleDetailClient({ slug }: { slug: string }) {
           <span>Back to Battle Archive</span>
         </Link>
       </div>
-
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500">
-        <Link href="/" className="hover:text-amber-500 transition-colors">
-          HOME
-        </Link>
-        <span>/</span>
-        <Link href="/battles" className="hover:text-amber-500 transition-colors">
-          BATTLES
-        </Link>
-        <span>/</span>
-        <span className="text-amber-500 uppercase truncate max-w-[180px] sm:max-w-xs">
-          {battle.slug || slug}
-        </span>
-      </nav>
 
       {/* Header Info Banner */}
       <header className="border-b border-gray-800 pb-6 space-y-4">
@@ -217,7 +213,7 @@ export default function BattleDetailClient({ slug }: { slug: string }) {
             </span>
           )}
           <span className="text-xs font-mono text-amber-400/90 font-bold">
-            • {readingMinutes} MIN READ
+            · {readingMinutes} MIN READ
           </span>
         </div>
 

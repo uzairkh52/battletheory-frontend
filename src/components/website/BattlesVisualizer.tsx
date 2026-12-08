@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchAllBattles, Battle } from '@/store/slices/battleSlice';
 import BookmarkButton from '@/components/website/BookmarkButton';
+import Breadcrumbs from '@/components/website/Breadcrumbs';
 
 // SSR Bypass for Leaflet Map
 const BattleMap = dynamic(() => import('@/components/BattleMap'), {
@@ -45,7 +46,9 @@ export default function BattlesVisualizer() {
         );
 
   return (
-    <div className="space-y-6 my-6 max-w-6xl mx-auto px-4 overflow-hidden">
+    <div className="space-y-6 my-8 max-w-7xl mx-auto px-6 overflow-hidden">
+      <Breadcrumbs items={[{ label: 'Battles' }]} />
+
       {/* Header & Filters */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-800 pb-4">
         <div>
@@ -203,7 +206,7 @@ export default function BattlesVisualizer() {
                         BRIEFING & OVERVIEW
                       </h4>
                       <div
-                        className="text-gray-200 leading-relaxed font-sans text-sm break-all break-words [word-break:break-word] 
+                        className="text-gray-200 leading-relaxed font-sans text-sm break-words [word-break:break-word] 
                                    [&_*]:!text-gray-200 [&_p]:!text-gray-200 [&_span]:!text-gray-200
                                    [&_p]:mb-4 [&_br]:block [&_br]:content-[''] [&_br]:my-2
                                    [&_a]:!text-amber-500 [&_a]:underline [&_a]:font-bold [&_a]:my-2 [&_a]:inline-block"

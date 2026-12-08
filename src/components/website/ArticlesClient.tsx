@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Shield, ChevronRight, Search, X, Clock, RefreshCw } from 'lucide-react';
 import BookmarkButton from '@/components/website/BookmarkButton';
+import Breadcrumbs from '@/components/website/Breadcrumbs';
 import { getApiBaseUrl } from '@/lib/api';
 
 const PAGE_SIZE = 9;
@@ -247,7 +248,9 @@ export default function ArticlesClient({
   const shown = rest.slice(0, visible);
 
   return (
-    <div className="max-w-6xl mx-auto my-8 px-4 space-y-8 font-mono text-white">
+    <div className="max-w-7xl mx-auto my-8 px-6 space-y-8 font-mono text-white">
+      <Breadcrumbs items={[{ label: 'Articles' }]} />
+
       {/* Header */}
       <header className="border-b border-gray-800 pb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
         <div className="space-y-2">

@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Mail,
 } from 'lucide-react';
+import Breadcrumbs from '../../components/website/Breadcrumbs';
 
 /* lucide-react ke naye versions mein brand icons hata diye gaye, isliye inline SVG */
 type IconProps = { className?: string };
@@ -155,8 +156,14 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
+      {/* Breadcrumbs */}
+      <div className="max-w-7xl mx-auto px-6 -mb-8 sm:-mb-12">
+        <Breadcrumbs items={[{ label: 'About' }]} />
+      </div>
+      <div></div>
+
       {/* 1. Hero */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="relative rounded-xl border border-amber-500/20 bg-gradient-to-br from-gray-900 via-[#111827] to-gray-900 p-6 sm:p-10 md:p-14 overflow-hidden shadow-2xl">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293712_1px,transparent_1px),linear-gradient(to_bottom,#1f293712_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] pointer-events-none" />
           <div className="absolute -top-24 -right-24 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -205,7 +212,7 @@ export default function AboutPage() {
       </div>
 
       {/* 2. Mission */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="grid md:grid-cols-5 gap-8 md:gap-12 items-start">
           <div className="md:col-span-2 space-y-3">
             <h2 className="text-sm font-black tracking-widest text-amber-500 uppercase">Our mission</h2>
@@ -230,7 +237,7 @@ export default function AboutPage() {
       </div>
 
       {/* 3. What you will find */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6">
           <h2 className="text-sm font-black tracking-widest text-amber-500 uppercase border-b border-gray-800 pb-2">
             What you will find here
@@ -272,7 +279,7 @@ export default function AboutPage() {
       </div>
 
       {/* 4. Eras */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6">
           <div className="flex items-end justify-between border-b border-gray-800 pb-2">
             <h2 className="text-sm font-black tracking-widest text-amber-500 uppercase">
@@ -305,7 +312,7 @@ export default function AboutPage() {
       </div>
 
       {/* 5. Standards */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6 bg-[#0b1220] border border-gray-800 rounded-xl p-6 md:p-10">
           <div className="space-y-2">
             <h2 className="text-sm font-black tracking-widest text-amber-500 uppercase">
@@ -331,7 +338,7 @@ export default function AboutPage() {
       </div>
 
       {/* 6. Who is behind */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="bg-[#111827] border border-gray-800 rounded-xl p-6 md:p-10 grid md:grid-cols-5 gap-6 md:gap-10 items-center">
           <div className="md:col-span-2 space-y-2">
             <h2 className="text-sm font-black tracking-widest text-amber-500 uppercase">
@@ -350,7 +357,7 @@ export default function AboutPage() {
       </div>
 
       {/* 7. Community */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6">
           <h2 className="text-sm font-black tracking-widest text-amber-500 uppercase border-b border-gray-800 pb-2">
             Join the community
@@ -382,7 +389,7 @@ export default function AboutPage() {
       </div>
 
       {/* 8. Contact CTA */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <section className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-950/40 via-[#111827] to-amber-950/40 p-8 md:p-10 text-center space-y-4">
           <h2 className="font-sans text-2xl md:text-3xl font-black uppercase">
             Found an error or have a story idea?

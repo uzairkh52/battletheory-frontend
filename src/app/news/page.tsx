@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { AppDispatch, RootState } from '@/store/store';
 import { fetchNewsList, type NewsItem } from '@/store/slices/newsSlice';
+import Breadcrumbs from '@/components/website/Breadcrumbs';
 
 const PAGE_SIZE = 20;
 
@@ -208,7 +209,9 @@ export default function NewsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 font-mono text-white">
+    <div className="max-w-7xl mx-auto px-6 py-6 sm:py-8 space-y-6 font-mono text-white">
+      <Breadcrumbs items={[{ label: 'Defense News' }]} />
+
       <header className="relative border border-amber-500/20 bg-black/40 rounded-lg p-5 sm:p-8 overflow-hidden">
         <div className="relative space-y-3">
           <div className="inline-flex items-center gap-2 text-[10px] text-amber-500 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/20 uppercase tracking-widest">

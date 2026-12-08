@@ -6,6 +6,7 @@ import { Mail, Send, Terminal, ArrowLeft, ShieldCheck, Radio, CheckCircle2, Load
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/store';
 import { sendContactMessage, resetContactState } from '@/store/slices/baseSlice';
+import Breadcrumbs from '@/components/website/Breadcrumbs';
 
 export default function ContactPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -38,7 +39,9 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-10 p-6 md:p-10 font-mono text-white">
+    <div className="max-w-7xl mx-auto px-6 py-6 md:py-10 space-y-8 font-mono text-white">
+      <Breadcrumbs items={[{ label: 'Contact' }]} />
+
       {/* Navigation */}
       <Link
         href="/"
