@@ -20,6 +20,16 @@ const BattleMap = dynamic(() => import('@/components/BattleMap'), {
   ),
 });
 
+function sanitizeBattleHtml(html?: string): string {
+  const raw = html || 'No detailed briefing provided.';
+  return raw
+    .replace(/\u00AD/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/([^<>]+)(?=<|$)/g, (textChunk) =>
+      textChunk.replace(/-/g, '&#8209;')
+    );
+}
+
 export default function BattlesVisualizer() {
   const dispatch = useAppDispatch();
   const { battles, loading, error } = useAppSelector((state) => state.battles);
@@ -31,7 +41,6 @@ export default function BattlesVisualizer() {
     dispatch(fetchAllBattles());
   }, [dispatch]);
 
-  // Default selection jab battles load ho jayein
   useEffect(() => {
     if (battles.length > 0 && !selectedBattle) {
       setSelectedBattle(battles[0]);
@@ -45,8 +54,12 @@ export default function BattlesVisualizer() {
           (b) => b.theater?.toLowerCase() === filterTheater.toLowerCase()
         );
 
+  const sanitizedBriefing = selectedBattle
+    ? sanitizeBattleHtml(selectedBattle.description || selectedBattle.summary)
+    : '';
+
   return (
-    <div className="space-y-6 my-8 max-w-7xl mx-auto px-6 overflow-hidden">
+    <div className="max-w-7xl mx-auto px-6">
       <Breadcrumbs items={[{ label: 'Battles' }]} />
 
       {/* Header & Filters */}
@@ -117,7 +130,6 @@ export default function BattlesVisualizer() {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      {/* Small Thumbnail on List item if available */}
                       {b.featuredImage && (
                         <img
                           src={b.featuredImage}
@@ -137,7 +149,6 @@ export default function BattlesVisualizer() {
                       </div>
                     </div>
 
-                    {/* Bookmark Button in List Item */}
                     <div onClick={(e) => e.stopPropagation()}>
                       <BookmarkButton
                         itemType="battle"
@@ -165,18 +176,23 @@ export default function BattlesVisualizer() {
                         <span className="text-[10px] font-mono text-amber-500 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded uppercase">
                           THEATER: {selectedBattle.theater || 'EUROPEAN'}
                         </span>
-                        <h2 className="text-2xl font-black text-white uppercase mt-2 break-words">
+                        <h2
+                          style={{ wordBreak: 'normal', overflowWrap: 'break-word', hyphens: 'none' }}
+                          className="text-2xl font-black text-white uppercase mt-2"
+                        >
                           {selectedBattle.title || selectedBattle.name}{' '}
                           {selectedBattle.year ? `(${selectedBattle.year})` : ''}
                         </h2>
                         {selectedBattle.location && (
-                          <p className="text-xs font-mono text-amber-500 mt-1 break-words">
+                          <p
+                            style={{ wordBreak: 'normal', overflowWrap: 'break-word', hyphens: 'none' }}
+                            className="text-xs font-mono text-amber-500 mt-1"
+                          >
                             📍 {selectedBattle.location}
                           </p>
                         )}
                       </div>
 
-                      {/* Bookmark Button on Selected Panel Header */}
                       <BookmarkButton
                         itemType="battle"
                         itemId={selectedBattle._id}
@@ -200,21 +216,26 @@ export default function BattlesVisualizer() {
                       </div>
                     )}
 
-                    {/* 🌟 TACTICAL BRIEFING OVERVIEW (DANGEROUSLY SET HTML + SPACING + COLOR & OVERFLOW FIX) */}
+                    {/* TACTICAL BRIEFING OVERVIEW (HEADINGS + WORD/HYPHEN BREAK FIX) */}
                     <div className="overflow-hidden">
                       <h4 className="text-xs font-mono text-gray-400 uppercase tracking-widest mb-2">
                         BRIEFING & OVERVIEW
                       </h4>
                       <div
-                        className="text-gray-200 leading-relaxed font-sans text-sm break-words [word-break:break-word] 
-                                   [&_*]:!text-gray-200 [&_p]:!text-gray-200 [&_span]:!text-gray-200
-                                   [&_p]:mb-4 [&_br]:block [&_br]:content-[''] [&_br]:my-2
-                                   [&_a]:!text-amber-500 [&_a]:underline [&_a]:font-bold [&_a]:my-2 [&_a]:inline-block"
+                        style={{ wordBreak: 'normal', overflowWrap: 'break-word', hyphens: 'none' }}
+                        className="text-gray-200 leading-relaxed font-sans text-sm ![word-break:normal] ![overflow-wrap:break-word] ![hyphens:none]
+                                   [&_*]:!text-gray-200 [&_*]:![word-break:normal] [&_*]:![overflow-wrap:break-word] [&_*]:![hyphens:none]
+                                   [&_p]:!text-gray-200 [&_p]:mb-4
+                                   [&_h1]:!text-white [&_h1]:text-xl [&_h1]:font-black [&_h1]:mt-6 [&_h1]:mb-2 [&_h1]:pb-1.5 [&_h1]:border-b [&_h1]:border-gray-800
+                                   [&_h2]:!text-amber-400 [&_h2]:text-base [&_h2]:md:text-lg [&_h2]:font-extrabold [&_h2]:mt-6 [&_h2]:mb-2.5 [&_h2]:pb-1 [&_h2]:border-b [&_h2]:border-gray-800/80
+                                   [&_h3]:!text-amber-300 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:mt-4 [&_h3]:mb-2
+                                   [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4 [&_li]:mb-1.5
+                                   [&_blockquote]:!text-amber-200 [&_blockquote]:italic [&_blockquote]:border-l-2 [&_blockquote]:border-amber-500 [&_blockquote]:pl-3 [&_blockquote]:my-4 [&_blockquote]:bg-[#0b0f19] [&_blockquote]:py-2
+                                   [&_strong]:!text-white [&_strong]:font-bold
+                                   [&_br]:block [&_br]:content-[''] [&_br]:my-2
+                                   [&_a]:!text-amber-500 [&_a]:underline [&_a]:font-bold [&_a]:my-2 [&_a]:inline-block [&_a]:![word-break:break-all]"
                         dangerouslySetInnerHTML={{
-                          __html:
-                            selectedBattle.description ||
-                            selectedBattle.summary ||
-                            'No detailed briefing provided.',
+                          __html: sanitizedBriefing,
                         }}
                       />
                     </div>
@@ -230,16 +251,22 @@ export default function BattlesVisualizer() {
                             {selectedBattle.tacticalPhases.map((phase, idx) => (
                               <div
                                 key={idx}
-                                className="p-3 bg-[#0b0f19] border border-gray-800 rounded flex gap-3 items-start break-words overflow-hidden"
+                                className="p-3 bg-[#0b0f19] border border-gray-800 rounded flex gap-3 items-start overflow-hidden"
                               >
                                 <span className="text-xs font-mono text-amber-500 font-bold shrink-0">
                                   0{idx + 1}.
                                 </span>
                                 <div className="min-w-0 flex-1">
-                                  <h5 className="text-xs font-bold text-white uppercase break-words">
+                                  <h5
+                                    style={{ wordBreak: 'normal', overflowWrap: 'break-word', hyphens: 'none' }}
+                                    className="text-xs font-bold text-white uppercase"
+                                  >
                                     {phase.phaseName}
                                   </h5>
-                                  <p className="text-xs text-gray-400 mt-0.5 break-words">
+                                  <p
+                                    style={{ wordBreak: 'normal', overflowWrap: 'break-word', hyphens: 'none' }}
+                                    className="text-xs text-gray-400 mt-0.5"
+                                  >
                                     {phase.details}
                                   </p>
                                 </div>
