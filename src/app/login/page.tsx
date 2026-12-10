@@ -1,15 +1,13 @@
 'use client';
 
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-// import { signIn, useSession } from 'next-auth/react';
+import { signIn, useSession } from 'next-auth/react';
 import { AppDispatch, RootState } from '@/store/store';
-import { loginUser } from '@/store/slices/authSlice';
-// import { socialLoginUser } from '@/store/slices/authSlice';
+import { loginUser, socialLoginUser } from '@/store/slices/authSlice';
 
-/*
 function GoogleIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
@@ -40,20 +38,19 @@ function FacebookIcon({ className = 'w-4 h-4' }: { className?: string }) {
     </svg>
   );
 }
-*/
 
 function LoginPageInner() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  // const [socialLoading, setSocialLoading] = useState<'google' | 'facebook' | null>(null);
+  const [socialLoading, setSocialLoading] = useState<'google' | 'facebook' | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
-  // const syncedRef = useRef(false);
+  const syncedRef = useRef(false);
 
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const searchParams = useSearchParams();
-  // const { data: session, status } = useSession();
+  const { data: session, status } = useSession();
   const { isAuthenticated, user, loading, error } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
@@ -73,7 +70,6 @@ function LoginPageInner() {
     }
   }, [isAuthenticated, user, router]);
 
-  /*
   useEffect(() => {
     const syncOAuthWithBackend = async () => {
       const s = session as any;
@@ -120,7 +116,6 @@ function LoginPageInner() {
 
     syncOAuthWithBackend();
   }, [session, status, isAuthenticated, dispatch, router]);
-  */
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,16 +133,14 @@ function LoginPageInner() {
     }
   };
 
-  /*
   const handleOAuthClick = async (provider: 'google' | 'facebook') => {
     setLocalError(null);
     syncedRef.current = false;
     setSocialLoading(provider);
     await signIn(provider, { callbackUrl: '/login' });
   };
-  */
 
-  const isBusy = loading;
+  const isBusy = loading || Boolean(socialLoading);
   const displayError = localError || error;
 
   return (
@@ -265,7 +258,6 @@ function LoginPageInner() {
             )}
           </button>
 
-          {/*
           <div className="relative py-1">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-800" />
@@ -314,7 +306,6 @@ function LoginPageInner() {
               )}
             </button>
           </div>
-          */}
 
           <div className="pt-2 border-t border-gray-800/70 text-center text-xs text-gray-400">
             Don&apos;t have an account?{' '}
