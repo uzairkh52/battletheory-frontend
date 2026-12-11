@@ -14,7 +14,6 @@ interface AuthState {
   usersError: string | null;
 }
 
-// Safely retrieve user from localStorage on client-side
 const getStoredUser = (): User | null => {
   if (typeof window !== 'undefined') {
     const stored = localStorage.getItem('user');
@@ -34,7 +33,10 @@ const initialUser = getStoredUser();
 const initialState: AuthState = {
   user: initialUser,
   token: typeof window !== 'undefined' ? localStorage.getItem('token') : null,
-  isAuthenticated: typeof window !== 'undefined' ? !!localStorage.getItem('token') && !!initialUser : false,
+  isAuthenticated:
+    typeof window !== 'undefined'
+      ? !!localStorage.getItem('token') && !!initialUser
+      : false,
   loading: false,
   error: null,
   users: [],
@@ -59,14 +61,13 @@ const extractAuthPayload = (data: any) => {
   return { user: userData, token };
 };
 
-// ----------------------------------------------------------------------
-// Async Thunks
-// ----------------------------------------------------------------------
-
 // Register User
 export const registerUser = createAsyncThunk(
   'auth/registerUser',
-  async (credentials: { username: string; email: string; password: string }, { rejectWithValue }) => {
+  async (
+    credentials: { username: string; email: string; password: string },
+    { rejectWithValue }
+  ) => {
     try {
       const res = await API.post(API_ENDPOINTS.AUTH.REGISTER, credentials);
       return extractAuthPayload(res.data);
@@ -79,7 +80,10 @@ export const registerUser = createAsyncThunk(
 // Login User
 export const loginUser = createAsyncThunk(
   'auth/loginUser',
-  async (credentials: { email: string; password: string }, { rejectWithValue }) => {
+  async (
+    credentials: { email: string; password: string },
+    { rejectWithValue }
+  ) => {
     try {
       const res = await API.post(API_ENDPOINTS.AUTH.LOGIN, credentials);
       return extractAuthPayload(res.data);
@@ -101,11 +105,14 @@ export const socialLoginUser = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      const endpoint = (API_ENDPOINTS.AUTH as any).SOCIAL_LOGIN || '/auth/social-login';
+      const endpoint =
+        (API_ENDPOINTS.AUTH as any).SOCIAL_LOGIN || '/auth/social-login';
       const res = await API.post(endpoint, payload);
       return extractAuthPayload(res.data);
     } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message || 'Social login failed');
+      return rejectWithValue(
+        err.response?.data?.message || 'Social login failed'
+      );
     }
   }
 );
@@ -116,12 +123,14 @@ export const fetchAllUsers = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem('token');
-      const res = await API.get('/auth/users', {
+      const res = await API.get('/users', {
         headers: { Authorization: `Bearer ${token}` },
       });
       return res.data;
     } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch users');
+      return rejectWithValue(
+        err.response?.data?.message || 'Failed to fetch users'
+      );
     }
   }
 );
@@ -129,24 +138,25 @@ export const fetchAllUsers = createAsyncThunk(
 // Toggle User Admin Role
 export const updateUserRole = createAsyncThunk(
   'auth/updateUserRole',
-  async ({ userId, isAdmin }: { userId: string; isAdmin: boolean }, { rejectWithValue }) => {
+  async (
+    { userId, isAdmin }: { userId: string; isAdmin: boolean },
+    { rejectWithValue }
+  ) => {
     try {
       const token = localStorage.getItem('token');
       const res = await API.put(
-        `/auth/users/${userId}/role`,
+        `/users/${userId}/role`,
         { isAdmin },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       return res.data.user;
     } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to update role');
+      return rejectWithValue(
+        err.response?.data?.message || 'Failed to update role'
+      );
     }
   }
 );
-
-// ----------------------------------------------------------------------
-// Slice Definition
-// ----------------------------------------------------------------------
 
 export const authSlice = createSlice({
   name: 'auth',
@@ -169,52 +179,57 @@ export const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Register Cases
       .addCase(registerUser.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(registerUser.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
-        state.loading = false;
-        state.isAuthenticated = true;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
-      })
+      .addCase(
+        registerUser.fulfilled,
+        (state, action: PayloadAction<{ user: User; token: string }>) => {
+          state.loading = false;
+          state.isAuthenticated = true;
+          state.user = action.payload.user;
+          state.token = action.payload.token;
+        }
+      )
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
-      // Login Cases
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(loginUser.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
-        state.loading = false;
-        state.isAuthenticated = true;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
-      })
+      .addCase(
+        loginUser.fulfilled,
+        (state, action: PayloadAction<{ user: User; token: string }>) => {
+          state.loading = false;
+          state.isAuthenticated = true;
+          state.user = action.payload.user;
+          state.token = action.payload.token;
+        }
+      )
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
-      // Social Login Cases
       .addCase(socialLoginUser.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(socialLoginUser.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
-        state.loading = false;
-        state.isAuthenticated = true;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
-      })
+      .addCase(
+        socialLoginUser.fulfilled,
+        (state, action: PayloadAction<{ user: User; token: string }>) => {
+          state.loading = false;
+          state.isAuthenticated = true;
+          state.user = action.payload.user;
+          state.token = action.payload.token;
+        }
+      )
       .addCase(socialLoginUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
-      // Fetch All Users Cases
       .addCase(fetchAllUsers.pending, (state) => {
         state.usersLoading = true;
         state.usersError = null;
@@ -227,7 +242,6 @@ export const authSlice = createSlice({
         state.usersLoading = false;
         state.usersError = action.payload as string;
       })
-      // Update User Role Case
       .addCase(updateUserRole.fulfilled, (state, action) => {
         const updatedUser = action.payload;
         const index = state.users.findIndex((u) => u._id === updatedUser._id);

@@ -3,6 +3,7 @@ export const API_ENDPOINTS = {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
     ME: '/auth/me',
+    SOCIAL_LOGIN: '/auth/social-login',
   },
   CATEGORIES: {
     LIST: '/categories',
