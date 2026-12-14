@@ -8,6 +8,7 @@ import { fetchAllArticles } from '@/store/slices/articleSlice';
 import { fetchNewsList } from '@/store/slices/newsSlice';
 import { fetchAllBattles } from '@/store/slices/battleSlice';
 import { fetchProducts, trackProductClick, Product } from '@/store/slices/productSlice';
+import VeteransSection from '@/components/website/VeteransSection';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper/modules';
@@ -159,7 +160,6 @@ export default function Home() {
     return hasDates ? list.sort((x: any, y: any) => time(y) - time(x)) : list;
   }, [articles]);
 
-  // Slider mein sirf latest 6 articles
   const sliderArticles = useMemo(
     () => sortedArticles.slice(0, SLIDER_ARTICLE_LIMIT),
     [sortedArticles]
@@ -672,7 +672,10 @@ export default function Home() {
         </section>
       </div>
 
-      {/* 5. Defense news wire */}
+      {/* 5. Legend & His Family Component */}
+      <VeteransSection />
+
+      {/* 6. Defense news wire */}
       <div className="max-w-7xl mx-auto px-6">
         <section className="space-y-6 bg-[#111827]/70 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
           <div className="flex justify-between items-center border-b border-gray-800 pb-3">
@@ -680,247 +683,167 @@ export default function Home() {
               <span>📡</span> Defense intelligence & news wire
             </h2>
             <Link href="/news" className="text-xs text-gray-400 hover:text-amber-500 transition-colors uppercase">
-              All dispatches →
+              All defense news →
             </Link>
           </div>
 
           {loadingNews ? (
-            <p className="text-xs text-amber-500 animate-pulse">[ RECEIVING DEFENSE WIRE FEEDS... ]</p>
+            <p className="text-xs text-amber-500 animate-pulse py-6 text-center">[ SCANNING DEFENSE WIRE... ]</p>
           ) : defenseNewsItems.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {defenseNewsItems.slice(0, 4).map((news: any, i: number) => {
-                const newsLink = `/news/${news.slug || news._id}`;
-                const cleanNewsSummary = stripHtml(news.summary || news.description || '');
-                const newsThumb =
-                  news.image || news.imageUrl || news.thumbnail || news.featuredImage || FALLBACK_BATTLE_IMG;
-
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {defenseNewsItems.slice(0, 3).map((newsItem: any) => {
+                const newsSlug = newsItem.slug || newsItem._id;
+                const cleanSummary = stripHtml(newsItem.summary || newsItem.content || '');
                 return (
-                  <div
-                    key={news._id || news.slug || i}
-                    className="bg-black/50 border border-gray-800/80 p-4 rounded-lg hover:border-amber-500/40 transition-all flex flex-col sm:flex-row gap-4 items-start"
+                  <Link
+                    key={newsItem._id || newsSlug}
+                    href={`/news/${newsSlug}`}
+                    className="bg-[#111827] border border-gray-800 hover:border-amber-500/50 rounded-lg p-5 flex flex-col justify-between transition-all group"
                   >
-                    <Link
-                      href={newsLink}
-                      className="w-full sm:w-32 h-36 sm:h-28 shrink-0 block overflow-hidden rounded border border-gray-800 bg-gray-900"
-                    >
-                      <img
-                        src={newsThumb}
-                        alt={news.imageAlt || news.title || 'Defense News'}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                    </Link>
-
-                    <div className="flex-1 min-w-0 flex flex-col justify-between space-y-2.5 h-full">
-                      <div className="space-y-1.5">
-                        <div className="flex flex-wrap justify-between items-center gap-1 text-[10px]">
-                          <span className="text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 uppercase font-bold">
-                            {news.category || 'DEFENSE TECH'}
-                          </span>
-                          <span className="text-gray-500 truncate max-w-[120px]">
-                            {news.source || 'Intelligence Wire'}
-                          </span>
-                        </div>
-                        <h3 className="text-sm md:text-base font-bold text-white hover:text-amber-500 transition-colors font-sans line-clamp-2 leading-snug">
-                          <Link href={newsLink}>{news.title}</Link>
-                        </h3>
-                        <p className="text-xs text-gray-400 font-sans leading-relaxed line-clamp-2">
-                          {cleanNewsSummary}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[10px] text-amber-500 uppercase font-bold">
+                        <span>{newsItem.category || 'Defense Wire'}</span>
+                        <span>
+                          {newsItem.publishedAt || newsItem.createdAt
+                            ? new Date(newsItem.publishedAt || newsItem.createdAt).toLocaleDateString()
+                            : 'Live'}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-bold text-white font-sans line-clamp-2 group-hover:text-amber-500 transition-colors">
+                        {newsItem.title}
+                      </h3>
+                      {cleanSummary && (
+                        <p className="text-xs text-gray-400 font-sans line-clamp-2">
+                          {cleanSummary}
                         </p>
-                      </div>
-
-                      <div className="pt-2 border-t border-gray-900 flex justify-end">
-                        <Link href={newsLink} className="text-[11px] font-bold text-amber-500 hover:underline">
-                          Read Wire Report →
-                        </Link>
-                      </div>
+                      )}
                     </div>
-                  </div>
+                    <span className="text-[11px] font-bold text-amber-500 mt-4 inline-block">
+                      Read Briefing →
+                    </span>
+                  </Link>
                 );
               })}
             </div>
           ) : (
-            <p className="text-xs text-gray-500">[ NO DEFENSE NEWS DISPATCHES AVAILABLE ]</p>
+            <p className="text-xs text-gray-500 py-4 text-center">No defense news items available.</p>
           )}
         </section>
       </div>
 
-      {/* 6. Battle maps & tactical archives */}
+      {/* 7. Tactical map & battles */}
       <div className="max-w-7xl mx-auto px-6">
-        <section className="space-y-6">
+        <section className="space-y-6 bg-[#111827]/70 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
           <div className="flex justify-between items-center border-b border-gray-800 pb-3">
             <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
-              <span>⚡</span> Battle maps & operations
+              <span>🗺️</span> Tactical map & battles
             </h2>
             <Link href="/battles" className="text-xs text-gray-400 hover:text-amber-500 transition-colors uppercase">
-              View all maps →
+              Full battle map →
             </Link>
           </div>
 
           {loadingBattles ? (
-            <p className="text-xs text-amber-500 animate-pulse">[ SCANNING BATTLE ARCHIVES... ]</p>
+            <p className="text-xs text-amber-500 animate-pulse py-6 text-center">[ LOADING TACTICAL BATTLES... ]</p>
           ) : battles.length > 0 ? (
-            <Swiper
-              modules={[Autoplay, Navigation, Pagination]}
-              spaceBetween={24}
-              slidesPerView={1}
-              loop={battles.length > 3}
-              autoplay={{ delay: 4000, disableOnInteraction: false }}
-              pagination={{ clickable: true }}
-              navigation={true}
-              breakpoints={{ 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }}
-              className="battles-slider pb-12 pt-2"
-            >
-              {battles.map((b: any) => {
-                const battleLink = `/battles/${b.slug || b._id}`;
-                const thumbnail = hasImage(b) ? b.featuredImage : FALLBACK_BATTLE_IMG;
-                const cleanDesc = stripHtml(b.summary || b.description || '');
-
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {battles.slice(0, 3).map((battle: any) => {
+                const battleSlug = battle.slug || battle._id;
+                const battleImg = hasImage(battle)
+                  ? battle.image || battle.featuredImage || battle.thumbnail
+                  : FALLBACK_BATTLE_IMG;
                 return (
-                  <SwiperSlide key={b._id || b.slug}>
-                    <div className="bg-[#111827] border border-gray-800 rounded-lg overflow-hidden flex flex-col justify-between hover:border-amber-500/50 transition-all h-full">
-                      <Link href={battleLink} className="w-full h-40 overflow-hidden bg-black/40 border-b border-gray-800 block">
-                        <img
-                          src={thumbnail}
-                          alt={b.title || b.name || 'Battle Archive'}
-                          loading="lazy"
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                        />
-                      </Link>
-                      <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
-                        <div className="space-y-2">
-                          <div className="flex justify-between items-center text-[10px]">
-                            <span className="text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded uppercase">
-                              {b.theater || 'EUROPEAN'}
-                            </span>
-                            <span className="text-gray-400 font-bold">{b.year || 'N/A'}</span>
-                          </div>
-                          <h3 className="text-base font-bold text-white line-clamp-2">
-                            <Link href={battleLink} className="hover:text-amber-500 transition-colors">
-                              {b.title || b.name}
-                            </Link>
-                          </h3>
-                          <p className="text-xs text-gray-400 line-clamp-2 font-sans">
-                            {cleanDesc || 'Tactical overview of engagement parameters...'}
-                          </p>
-                        </div>
-                        <Link
-                          href={battleLink}
-                          className="inline-block text-xs font-bold text-amber-500 hover:underline pt-2 border-t border-gray-800/60"
-                        >
-                          Access Briefing File →
-                        </Link>
-                      </div>
+                  <Link
+                    key={battle._id || battleSlug}
+                    href={`/battles/${battleSlug}`}
+                    className="bg-[#111827] border border-gray-800 hover:border-amber-500/50 rounded-lg overflow-hidden flex flex-col transition-all group"
+                  >
+                    <div className="h-36 w-full overflow-hidden bg-black/40">
+                      <img
+                        src={battleImg}
+                        alt={battle.name || battle.title || 'Battle'}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     </div>
-                  </SwiperSlide>
+                    <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <p className="text-[10px] text-amber-500 uppercase font-bold">
+                          {battle.era ? eraLabel(battle.era) : battle.date || 'Historical Engagement'}
+                        </p>
+                        <h3 className="text-sm font-bold text-white font-sans line-clamp-1 group-hover:text-amber-500 transition-colors mt-0.5">
+                          {battle.name || battle.title}
+                        </h3>
+                      </div>
+                      <span className="text-[11px] font-bold text-amber-500 pt-2 inline-block">
+                        Inspect Battle →
+                      </span>
+                    </div>
+                  </Link>
                 );
               })}
-            </Swiper>
+            </div>
           ) : (
-            <p className="text-xs text-gray-500">No battle records found in archives.</p>
+            <p className="text-xs text-gray-500 py-4 text-center">No battles found in archive.</p>
           )}
         </section>
       </div>
 
-      {/* 7. Brand: About + YouTube + Facebook */}
+      {/* 8. About BattleTheory */}
       <div className="max-w-7xl mx-auto px-6">
-        <section className="relative rounded-2xl border border-amber-500/20 bg-gradient-to-br from-[#0b1220] via-[#111827] to-[#0b1220] p-6 md:p-10 overflow-hidden shadow-2xl">
-          {/* glow background */}
-          <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-red-500/10 blur-3xl" />
-
-          {/* Heading */}
-          <div className="relative text-center max-w-2xl mx-auto space-y-3 mb-10">
-            <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/20">
-              [ WHO WE ARE ]
+        <section className="bg-[#111827] border border-gray-800 rounded-xl p-8 md:p-10 space-y-6">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-500">
+              About BattleTheory
             </span>
-            <h2 className="text-2xl md:text-4xl font-black text-white font-sans leading-tight">
-              History told like <span className="text-amber-500">it happened</span>
+            <h2 className="text-2xl md:text-3xl font-bold text-white tracking-normal font-sans">
+              Military history for people who love the details
             </h2>
-            <p className="text-gray-400 text-sm font-sans leading-relaxed">
-              Articles, video briefings, battle maps and a 60K+ community — all in one place.
-            </p>
           </div>
 
-          <div className="relative grid lg:grid-cols-5 gap-6">
-            {/* About - big card */}
-            <div className="lg:col-span-3 bg-black/40 border border-gray-800 hover:border-amber-500/40 rounded-xl p-6 md:p-8 flex flex-col justify-between gap-6 transition-colors">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <span className="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-                    <Shield className="w-5 h-5 text-amber-500" />
-                  </span>
-                  <h3 className="text-xl font-black text-white font-sans">About BattleTheory</h3>
-                </div>
-                <p className="text-gray-300 text-sm md:text-base font-sans leading-relaxed">
-                  BattleTheory tells stories from military history, with a focus on World War II:
-                  legendary battles, forgotten heroes, military technology, secret missions, and the
-                  commanders and strategies that shaped them.
-                </p>
+          <p className="text-gray-400 text-sm md:text-base leading-relaxed font-sans max-w-3xl">
+            Every story is researched from primary accounts, official histories, and campaign
+            records—covering the tactics, logistics, and human decisions behind the headlines.
+          </p>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
+            {BRAND_TOPICS.map(({ icon: Icon, label }) => (
+              <div
+                key={label}
+                className="flex items-center gap-3 bg-gray-900/70 border border-gray-800 rounded-lg px-4 py-3"
+              >
+                <Icon className="w-4 h-4 text-amber-500 shrink-0" />
+                <span className="text-xs font-bold text-gray-200 font-sans">{label}</span>
               </div>
+            ))}
+          </div>
 
-              <ul className="grid grid-cols-2 gap-3">
-                {BRAND_TOPICS.map(({ icon: Icon, label }) => (
-                  <li
-                    key={label}
-                    className="flex items-center gap-2 text-xs text-gray-300 font-sans bg-[#111827] border border-gray-800 rounded-lg px-3 py-2.5"
-                  >
-                    <Icon className="w-4 h-4 text-amber-500 shrink-0" />
-                    {label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Right column: YouTube + Facebook */}
-            <div className="lg:col-span-2 flex flex-col gap-6">
-              {/* YouTube */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-gray-800">
+            <div className="flex flex-wrap items-center gap-6 text-xs text-gray-400 font-sans">
+              <span className="flex items-center gap-2">
+                <Users className="w-4 h-4 text-amber-500" />
+                60K+ community
+              </span>
+              <span className="flex items-center gap-2">
+                <Shield className="w-4 h-4 text-amber-500" />
+                Researched &amp; verified
+              </span>
               <a
                 href={YOUTUBE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex-1 overflow-hidden rounded-xl border border-red-500/30 hover:border-red-500/70 bg-gradient-to-br from-red-950/50 to-[#111827] p-6 transition-all hover:-translate-y-0.5"
+                className="flex items-center gap-2 hover:text-amber-500 transition-colors"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-2">
-                    <h3 className="text-lg font-black text-white font-sans">Watch on YouTube</h3>
-                    <p className="text-gray-300 text-xs font-sans leading-relaxed">
-                      The same battles in video form. New briefings are posted on the BattleTheory channel.
-                    </p>
-                  </div>
-                  <span className="shrink-0 w-12 h-12 rounded-full bg-red-600 group-hover:bg-red-500 flex items-center justify-center shadow-lg shadow-red-600/30 transition-colors">
-                    <Play className="w-5 h-5 text-white" fill="currentColor" />
-                  </span>
-                </div>
-                <span className="mt-4 inline-block bg-red-600 group-hover:bg-red-500 text-white font-black px-5 py-2.5 rounded text-xs uppercase tracking-widest transition-colors">
-                  Open channel →
-                </span>
-              </a>
-
-              {/* Facebook */}
-              <a
-                href={FACEBOOK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative flex-1 overflow-hidden rounded-xl border border-blue-500/30 hover:border-blue-500/70 bg-gradient-to-br from-blue-950/50 to-[#111827] p-6 transition-all hover:-translate-y-0.5"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-2">
-                    <h3 className="text-lg font-black text-white font-sans">Join on Facebook</h3>
-                    <p className="text-gray-300 text-xs font-sans leading-relaxed">
-                      Daily historical dispatches, battle breakdowns, and community discussions on BattleTheory.
-                    </p>
-                  </div>
-                  <span className="shrink-0 w-12 h-12 rounded-full bg-blue-600 group-hover:bg-blue-500 flex items-center justify-center shadow-lg shadow-blue-600/30 transition-colors">
-                    <Users className="w-5 h-5 text-white" />
-                  </span>
-                </div>
-                <span className="mt-4 inline-block bg-blue-600 group-hover:bg-blue-500 text-white font-black px-5 py-2.5 rounded text-xs uppercase tracking-widest transition-colors">
-                  Join community →
-                </span>
+                <Play className="w-4 h-4 text-amber-500" />
+                YouTube channel
               </a>
             </div>
+            <Link
+              href="/about"
+              className="text-xs font-bold uppercase tracking-wider text-amber-500 hover:underline"
+            >
+              More about us →
+            </Link>
           </div>
         </section>
       </div>

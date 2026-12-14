@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Newspaper, Swords, Radio, ShoppingBag, ArrowLeft } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Newspaper,
+  Swords,
+  Radio,
+  ShoppingBag,
+  Award,
+  ArrowLeft,
+} from 'lucide-react';
 
 interface SidebarProps {
   onItemClick?: () => void;
@@ -17,6 +25,7 @@ export default function Sidebar({ onItemClick }: SidebarProps) {
     { name: 'Battles', path: '/admin/battles', icon: Swords },
     { name: 'Defense News', path: '/admin/news', icon: Radio },
     { name: 'Affiliate Store', path: '/admin/products', icon: ShoppingBag },
+    { name: 'Legend & His Family', path: '/admin/veterans', icon: Award },
   ];
 
   return (
@@ -31,7 +40,10 @@ export default function Sidebar({ onItemClick }: SidebarProps) {
 
         <nav className="space-y-2 text-xs font-bold uppercase tracking-wider">
           {navItems.map((item) => {
-            const isActive = pathname === item.path;
+            const isActive =
+              item.path === '/admin'
+                ? pathname === '/admin'
+                : pathname === item.path || pathname.startsWith(`${item.path}/`);
             const Icon = item.icon;
             return (
               <Link
@@ -44,7 +56,7 @@ export default function Sidebar({ onItemClick }: SidebarProps) {
                     : 'text-gray-400 hover:text-white hover:bg-gray-800'
                 }`}
               >
-                <Icon className="w-4 h-4 text-amber-500" />
+                <Icon className="w-4 h-4 text-amber-500 shrink-0" />
                 <span>{item.name}</span>
               </Link>
             );

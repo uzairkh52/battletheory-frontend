@@ -72,7 +72,6 @@ const Icons = {
   ),
 };
 
-// Sirf search params ke liye alag Suspense component
 function SearchQuerySync({
   pathname,
   setSearchQuery,
@@ -109,7 +108,9 @@ export default function Navbar() {
   const { user, isAuthenticated } = useAppSelector((state) => state.auth);
   const bookmarks = useAppSelector((state: any) => state.bookmarks?.items || []);
   const currentArticle = useAppSelector((state: any) => state.articles?.article);
-  const articlesList = useAppSelector((state: any) => state.articles?.articles || state.articles?.items || []);
+  const articlesList = useAppSelector(
+    (state: any) => state.articles?.articles || state.articles?.items || []
+  );
 
   const navLinks = [
     { name: 'Articles', path: '/articles', icon: Icons.Articles },
@@ -423,17 +424,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        {mounted && isAuthenticated && user && (
-          <div className="p-4 bg-[#111726] border-b border-gray-800/80">
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider">Operator Profile</p>
-            <p className="text-sm font-bold text-white mt-0.5">
-              Cmdr. <span className="text-amber-500">{user.username}</span>
-            </p>
-            <p className="text-xs text-gray-400 truncate mt-0.5">{user.email}</p>
-          </div>
-        )}
-
-        <div className="flex-1 py-4 px-3 space-y-1">
+        <div className="p-4 flex-1 overflow-y-auto space-y-2">
           {navLinks.map((link) => {
             const isActive = pathname === link.path || pathname?.startsWith(`${link.path}/`);
             const IconComponent = link.icon;
@@ -441,11 +432,10 @@ export default function Navbar() {
               <Link
                 key={link.path}
                 href={link.path}
-                onClick={() => setDrawerOpen(false)}
-                className={`flex items-center gap-3 px-3 py-3 rounded-lg text-xs uppercase font-bold tracking-wider transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs uppercase font-bold transition-colors ${
                   isActive
-                    ? 'bg-amber-500/10 text-amber-500 border-l-2 border-amber-500'
-                    : 'text-gray-300 hover:bg-gray-800/50 hover:text-white'
+                    ? 'bg-amber-500/15 text-amber-500 border border-amber-500/30'
+                    : 'text-gray-300 hover:bg-gray-800/60 hover:text-white'
                 }`}
               >
                 <IconComponent />
@@ -454,47 +444,44 @@ export default function Navbar() {
             );
           })}
 
-          {showAdminSlugEdit && (
-            <Link
-              href={editHref}
-              onClick={() => setDrawerOpen(false)}
-              className="flex items-center gap-3 px-3 py-3 rounded-lg text-xs uppercase font-bold tracking-wider text-amber-400 bg-amber-500/10 border-l-2 border-amber-500 transition-colors"
-            >
-              <Icons.Edit />
-              <span>{editLabel}</span>
-            </Link>
-          )}
+          <div className="pt-4 mt-4 border-t border-gray-800 space-y-2">
+            {!mounted ? (
+              <div className="h-10 bg-gray-800/50 rounded animate-pulse" />
+            ) : isAuthenticated ? (
+              <>
+                <div className="px-3 py-2 bg-[#121827] rounded-lg border border-gray-800/80 mb-2">
+                  <p className="text-[10px] text-gray-400 uppercase">Signed in as</p>
+                  <p className="text-xs text-amber-500 font-bold truncate">{user?.username}</p>
+                  <p className="text-[11px] text-gray-400 truncate">{user?.email}</p>
+                </div>
 
-          {mounted && isAuthenticated && isAdmin && (
-            <Link
-              href="/admin"
-              onClick={() => setDrawerOpen(false)}
-              className="flex items-center gap-3 px-3 py-3 rounded-lg text-xs uppercase font-bold tracking-wider text-amber-500 hover:bg-amber-500/10 transition-colors"
-            >
-              <Icons.Admin />
-              <span>Admin Panel</span>
-            </Link>
-          )}
-        </div>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs uppercase font-bold text-amber-500 hover:bg-amber-500/10 transition-colors"
+                  >
+                    <Icons.Admin />
+                    <span>Admin Panel</span>
+                  </Link>
+                )}
 
-        <div className="p-4 border-t border-gray-800/80 bg-[#0d1322]">
-          {mounted && isAuthenticated ? (
-            <button
-              onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-red-500/20 transition-colors"
-            >
-              <Icons.Logout />
-              <span>Logout</span>
-            </button>
-          ) : (
-            <Link
-              href="/login"
-              onClick={() => setDrawerOpen(false)}
-              className="w-full flex items-center justify-center py-2.5 px-4 bg-amber-500 hover:bg-amber-400 text-black rounded-lg text-xs font-bold uppercase tracking-wider transition-colors"
-            >
-              Login
-            </Link>
-          )}
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs uppercase font-bold text-red-400 hover:bg-red-500/10 transition-colors"
+                >
+                  <Icons.Logout />
+                  <span>Logout</span>
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center justify-center w-full bg-amber-500 hover:bg-amber-400 text-black py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition-colors"
+              >
+                Login
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </>

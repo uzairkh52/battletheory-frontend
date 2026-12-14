@@ -344,7 +344,7 @@ export default function AboutPage() {
             <h2 className="text-sm font-black tracking-widest text-amber-500 uppercase">
               Behind BattleTheory
             </h2>
-            <p className="font-sans text-2xl font-black uppercase leading-tight">Uzair</p>
+            <p className="font-sans text-2xl font-black uppercase leading-tight">Jim Richard</p>
             <p className="text-[11px] uppercase tracking-wider text-gray-500">Founder &amp; researcher</p>
           </div>
           <p className="md:col-span-3 font-sans text-gray-300 leading-relaxed">
