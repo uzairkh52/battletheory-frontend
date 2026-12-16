@@ -1,32 +1,34 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Star, Play, Users, Shield, Swords, Map, Cpu } from 'lucide-react';
+import { Play, Users, Shield, Swords, Map, Cpu } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchAllArticles } from '@/store/slices/articleSlice';
 import { fetchNewsList } from '@/store/slices/newsSlice';
 import { fetchAllBattles } from '@/store/slices/battleSlice';
-import { fetchProducts, trackProductClick, Product } from '@/store/slices/productSlice';
+import { fetchProducts } from '@/store/slices/productSlice';
 import VeteransSection from '@/components/website/VeteransSection';
+import ArticlesSection from '@/components/website/home/ArticlesSection';
+import NewsSection from '@/components/website/home/NewsSection';
+import StoreSection from '@/components/website/home/StoreSection';
+import BattlesSection from '@/components/website/home/BattlesSection';
+import {
+  getArticleCategory,
+  getArticleImage,
+  getArticleVideoUrl,
+  hasImage,
+} from '@/components/website/home/homeUtils';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Navigation, Pagination } from 'swiper/modules';
+import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
-import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import '@/styles/slider.scss';
 
 const SITE_URL = 'https://www.battletheory.net';
 const YOUTUBE_URL = 'https://www.youtube.com/channel/UCKGJjeciArs_N-1jbUGtMrg';
 const FACEBOOK_URL = 'https://www.facebook.com/BattleTheory39';
-
-const SLIDER_ARTICLE_LIMIT = 6;
-
-const FALLBACK_BATTLE_IMG =
-  'https://images.unsplash.com/photo-1579965101323-8832a84a6b57?w=600&auto=format&fit=crop&q=60';
-const FALLBACK_ARTICLE_IMG =
-  'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600&auto=format&fit=crop&q=60';
 
 const ERAS = [
   { label: 'World War I', years: '1914–1918', slug: 'ww1' },
@@ -35,93 +37,12 @@ const ERAS = [
   { label: 'Modern Warfare', years: '1991–today', slug: 'modern' },
 ];
 
-const ERA_LABELS: Record<string, string> = {
-  ww1: 'WWI',
-  ww2: 'WWII',
-  'cold-war': 'Cold War',
-  modern: 'Modern',
-};
-
 const BRAND_TOPICS = [
   { icon: Swords, label: 'Legendary battles' },
   { icon: Users, label: 'Forgotten heroes' },
   { icon: Cpu, label: 'Military technology' },
   { icon: Map, label: 'Secret missions' },
 ];
-
-const eraLabel = (e?: string) => (e ? ERA_LABELS[e] || e.toUpperCase() : '');
-
-const stripHtml = (html: string) => {
-  if (!html) return '';
-  return html
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#8217;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-};
-
-const hasImage = (item: any) => {
-  const img = item?.image || item?.featuredImage || item?.thumbnail || '';
-  return typeof img === 'string' && img.trim() !== '';
-};
-
-const getArticleImage = (article: any) =>
-  article?.image || article?.featuredImage || article?.thumbnail || FALLBACK_ARTICLE_IMG;
-
-const getArticleCategory = (article: any) =>
-  typeof article?.category === 'object' && article?.category !== null
-    ? article.category.name
-    : article?.category || 'WWII / DOCTRINE';
-
-const getArticleVideoUrl = (article: any): string | null => {
-  const raw =
-    article?.videoUrl ||
-    article?.video_url ||
-    article?.youtubeUrl ||
-    article?.youtube_url ||
-    article?.relatedVideoUrl ||
-    (typeof article?.video === 'string' ? article.video : article?.video?.url) ||
-    (typeof article?.relatedVideo === 'string' ? article.relatedVideo : article?.relatedVideo?.url) ||
-    '';
-
-  if (typeof raw === 'string' && raw.trim() !== '') {
-    return raw.trim();
-  }
-
-  const videoId = article?.videoId || article?.youtubeId || article?.video?.youtubeId;
-  if (typeof videoId === 'string' && videoId.trim() !== '') {
-    return `https://www.youtube.com/watch?v=${videoId.trim()}`;
-  }
-
-  return null;
-};
-
-const getYouTubeEmbedUrl = (url: string): string | null => {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname.includes('youtu.be')) {
-      const id = parsed.pathname.replace('/', '').trim();
-      return id ? `https://www.youtube.com/embed/${id}` : null;
-    }
-    if (parsed.hostname.includes('youtube.com')) {
-      const v = parsed.searchParams.get('v');
-      if (v) return `https://www.youtube.com/embed/${v}`;
-      const parts = parsed.pathname.split('/').filter(Boolean);
-      const embedIdx = parts.findIndex((p) => p === 'embed' || p === 'shorts');
-      if (embedIdx !== -1 && parts[embedIdx + 1]) {
-        return `https://www.youtube.com/embed/${parts[embedIdx + 1]}`;
-      }
-    }
-  } catch {
-    return null;
-  }
-  return null;
-};
-
-const isDirectVideoFile = (url: string) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 
 export default function Home() {
   const dispatch = useAppDispatch();
@@ -143,8 +64,6 @@ export default function Home() {
 
   const loadingNews = newsState?.loading || false;
 
-  const [activeVideoArticleId, setActiveVideoArticleId] = useState<string | null>(null);
-
   useEffect(() => {
     dispatch(fetchAllBattles());
     dispatch(fetchAllArticles());
@@ -160,11 +79,6 @@ export default function Home() {
     return hasDates ? list.sort((x: any, y: any) => time(y) - time(x)) : list;
   }, [articles]);
 
-  const sliderArticles = useMemo(
-    () => sortedArticles.slice(0, SLIDER_ARTICLE_LIMIT),
-    [sortedArticles]
-  );
-
   const heroArticles = useMemo(() => {
     const withImg = sortedArticles.filter((a: any) => hasImage(a));
     if (withImg.length >= 3) return withImg.slice(0, 3);
@@ -176,13 +90,6 @@ export default function Home() {
     () => sortedArticles.find((a: any) => Boolean(getArticleVideoUrl(a))) || null,
     [sortedArticles]
   );
-
-  const featuredStoreProducts = useMemo(() => {
-    const list = Array.isArray(products) ? [...products] : [];
-    return list
-      .sort((a: Product, b: Product) => Number(!!b.isFeatured) - Number(!!a.isFeatured))
-      .slice(0, 4);
-  }, [products]);
 
   const stats = [
     { value: '60K+', label: 'Trusted community' },
@@ -285,11 +192,7 @@ export default function Home() {
                     return (
                       <SwiperSlide key={article._id || article.slug || idx}>
                         <div className="group relative block w-full h-full">
-                          <Link
-                            href={articleHref}
-                            className="block w-full h-full"
-                            draggable={false}
-                          >
+                          <Link href={articleHref} className="block w-full h-full" draggable={false}>
                             <img
                               src={getArticleImage(article)}
                               alt={article.title || 'Latest article'}
@@ -367,466 +270,27 @@ export default function Home() {
         </section>
       </div>
 
-      {/* 3. Priority Section: Field Reports, Articles & Related Videos (latest 6 only) */}
-      <div className="max-w-7xl mx-auto px-6">
-        <section className="space-y-6 bg-[#0b1220] border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
-          <div className="flex justify-between items-center border-b border-gray-800 pb-3">
-            <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
-              <span>📖</span> Latest field reports & video briefings
-            </h2>
-            <Link href="/articles" className="text-xs text-gray-400 hover:text-amber-500 transition-colors uppercase">
-              All articles →
-            </Link>
-          </div>
+      {/* 3. Articles slider (latest 6) */}
+      <ArticlesSection articles={sortedArticles} loading={loadingArticles} />
 
-          {loadingArticles ? (
-            <p className="text-xs text-amber-500 animate-pulse py-8 text-center">[ LOADING CLASSIFIED ARCHIVES... ]</p>
-          ) : sliderArticles.length > 0 ? (
-            <>
-              <Swiper
-                modules={[Autoplay, Navigation, Pagination]}
-                spaceBetween={24}
-                slidesPerView={1}
-                loop={sliderArticles.length > 2}
-                autoplay={{ delay: 4500, disableOnInteraction: false }}
-                pagination={{ clickable: true }}
-                navigation={true}
-                breakpoints={{ 768: { slidesPerView: 2 } }}
-                className="articles-slider pb-12 pt-2 px-10"
-              >
-                {sliderArticles.map((article: any) => {
-                  const articleId = String(article._id || article.slug || article.title);
-                  const articleLink = `/articles/${article.slug || article._id}`;
-                  const image = getArticleImage(article);
-                  const categoryName = getArticleCategory(article);
-                  const cleanArticleSummary = stripHtml(article.summary || article.description || '');
-                  const videoUrl = getArticleVideoUrl(article);
-                  const embedUrl = videoUrl ? getYouTubeEmbedUrl(videoUrl) : null;
-                  const isVideoOpen = activeVideoArticleId === articleId;
 
-                  return (
-                    <SwiperSlide key={articleId}>
-                      <div className="flex flex-col gap-4 bg-[#111827] p-5 rounded-lg border border-gray-800 hover:border-amber-500/50 transition-all h-full justify-between">
-                        {isVideoOpen && videoUrl ? (
-                          <div className="space-y-2">
-                            <div className="relative w-full aspect-video rounded overflow-hidden border border-amber-500/40 bg-black">
-                              {embedUrl ? (
-                                <iframe
-                                  src={embedUrl}
-                                  title={article.title}
-                                  className="w-full h-full"
-                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                  allowFullScreen
-                                />
-                              ) : isDirectVideoFile(videoUrl) ? (
-                                <video src={videoUrl} controls autoPlay className="w-full h-full object-cover" />
-                              ) : (
-                                <div className="flex flex-col items-center justify-center h-full p-4 text-center space-y-2">
-                                  <p className="text-xs text-gray-300 font-sans">
-                                    Watch the related briefing video on external player:
-                                  </p>
-                                  <a
-                                    href={videoUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="bg-amber-600 hover:bg-amber-500 text-black font-black px-4 py-2 rounded text-xs uppercase"
-                                  >
-                                    Open Video →
-                                  </a>
-                                </div>
-                              )}
-                            </div>
-                            <div className="flex justify-between items-center text-[11px]">
-                              <span className="text-amber-400 font-bold uppercase">Related Video</span>
-                              <button
-                                type="button"
-                                onClick={() => setActiveVideoArticleId(null)}
-                                className="text-gray-400 hover:text-white underline"
-                              >
-                                Back to Article Preview
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="flex flex-col sm:flex-row gap-4 items-start">
-                            <Link href={articleLink} className="w-full sm:w-36 h-28 shrink-0 block overflow-hidden rounded bg-black/40">
-                              <img
-                                src={image}
-                                alt={article.title}
-                                loading="lazy"
-                                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                              />
-                            </Link>
-                            <div className="space-y-2 flex-1 min-w-0">
-                              <span className="text-[9px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded uppercase font-bold inline-block">
-                                {categoryName}
-                              </span>
-                              <h3 className="text-base font-bold text-white font-sans line-clamp-2 leading-snug">
-                                <Link href={articleLink} className="hover:text-amber-500 transition-colors">
-                                  {article.title}
-                                </Link>
-                              </h3>
-                              <p className="text-xs text-gray-400 font-sans line-clamp-2 leading-relaxed">
-                                {cleanArticleSummary || 'Tactical research article analysis...'}
-                              </p>
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="pt-3 border-t border-gray-800/80 flex items-center justify-between gap-3">
-                          <Link
-                            href={articleLink}
-                            className="inline-block text-[11px] font-bold text-amber-500 hover:underline"
-                          >
-                            Read Analysis →
-                          </Link>
-                          {videoUrl && (
-                            <button
-                              type="button"
-                              onClick={() => setActiveVideoArticleId(isVideoOpen ? null : articleId)}
-                              className="text-[11px] font-bold text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 rounded transition-colors"
-                            >
-                              {isVideoOpen ? 'Close Video' : '▶ Related Video'}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </SwiperSlide>
-                  );
-                })}
-              </Swiper>
-
-              {sortedArticles.length > SLIDER_ARTICLE_LIMIT && (
-                <div className="text-center pt-2">
-                  <Link
-                    href="/articles"
-                    className="inline-block border border-amber-500/40 text-amber-500 hover:bg-amber-500 hover:text-black px-6 py-2.5 rounded text-xs font-bold uppercase tracking-widest transition-all"
-                  >
-                    View all {sortedArticles.length} articles →
-                  </Link>
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="text-xs text-gray-500 py-4 text-center">No articles found in archive.</p>
-          )}
-        </section>
-      </div>
-
-      {/* 4. Reading Room & Armory (Store Section Below Articles) */}
-      <div className="max-w-7xl mx-auto px-6">
-        <section className="space-y-6 bg-[#111827]/80 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-800 pb-3">
-            <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
-              <span>📚</span> Reading Room &amp; Armory
-            </h2>
-            <Link
-              href="/store"
-              className="text-xs text-gray-400 hover:text-amber-500 transition-colors uppercase"
-            >
-              All recommendations →
-            </Link>
-          </div>
-
-          {loadingProducts && featuredStoreProducts.length === 0 ? (
-            <p className="text-xs text-amber-500 animate-pulse py-6 text-center">
-              [ LOADING READING ROOM &amp; ARMORY... ]
-            </p>
-          ) : featuredStoreProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {featuredStoreProducts.map((item: Product) => {
-                const desc = stripHtml(item.description || '');
-                const outboundProps = item.affiliateUrl
-                  ? {
-                      href: item.affiliateUrl,
-                      target: '_blank',
-                      rel: 'nofollow sponsored noopener noreferrer',
-                      onClick: () => dispatch(trackProductClick(item._id)),
-                      onAuxClick: () => dispatch(trackProductClick(item._id)),
-                    }
-                  : null;
-
-                return (
-                  <article
-                    key={item._id}
-                    className="group flex flex-col bg-[#0b101b] border border-gray-800 hover:border-amber-500/50 rounded-xl overflow-hidden transition-colors justify-between"
-                  >
-                    <div>
-                      <div className="relative h-40 bg-black/60 border-b border-gray-800 overflow-hidden">
-                        {item.isFeatured && (
-                          <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 bg-amber-600 text-black text-[9px] font-black px-2 py-0.5 rounded uppercase">
-                            <Star className="w-2.5 h-2.5" fill="currentColor" />
-                            <span>Pick</span>
-                          </span>
-                        )}
-
-                        {outboundProps ? (
-                          <a
-                            {...outboundProps}
-                            aria-label={`View ${item.title} on Amazon`}
-                            className="w-full h-full flex items-center justify-center p-3"
-                          >
-                            {item.image ? (
-                              <img
-                                src={item.image}
-                                alt={item.title}
-                                loading="lazy"
-                                referrerPolicy="no-referrer"
-                                className="max-h-full max-w-full object-contain rounded group-hover:scale-105 transition-transform duration-500"
-                              />
-                            ) : (
-                              <span className="text-[10px] text-gray-500 uppercase">No cover</span>
-                            )}
-                          </a>
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center p-3">
-                            {item.image ? (
-                              <img
-                                src={item.image}
-                                alt={item.title}
-                                loading="lazy"
-                                referrerPolicy="no-referrer"
-                                className="max-h-full max-w-full object-contain rounded"
-                              />
-                            ) : (
-                              <span className="text-[10px] text-gray-500 uppercase">No cover</span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-3.5 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-wider">
-                          <span className="text-amber-500 font-bold">{item.category}</span>
-                          {item.era && (
-                            <span className="text-gray-300 bg-gray-800/80 border border-gray-700 px-1.5 py-0.5 rounded">
-                              {eraLabel(item.era)}
-                            </span>
-                          )}
-                        </div>
-
-                        <h3 className="font-sans text-sm font-black text-white leading-snug line-clamp-2">
-                          {outboundProps ? (
-                            <a {...outboundProps} className="hover:text-amber-400 transition-colors">
-                              {item.title}
-                            </a>
-                          ) : (
-                            item.title
-                          )}
-                        </h3>
-
-                        {item.authorOrBrand && (
-                          <p className="font-sans text-[11px] text-amber-400/90 truncate">
-                            By {item.authorOrBrand}
-                          </p>
-                        )}
-
-                        {desc && (
-                          <p className="font-sans text-[11px] text-gray-400 leading-relaxed line-clamp-2">
-                            {desc}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="px-3.5 pb-3.5 pt-1.5">
-                      {outboundProps ? (
-                        <a
-                          {...outboundProps}
-                          aria-label={`View ${item.title} on Amazon (affiliate link)`}
-                          className="flex items-center justify-center gap-1.5 w-full bg-amber-600 hover:bg-amber-500 text-black font-black py-2 rounded text-[10px] uppercase tracking-wider transition-colors"
-                        >
-                          View on Amazon <ExternalLink className="w-3 h-3" />
-                        </a>
-                      ) : (
-                        <Link
-                          href="/store"
-                          className="block w-full text-center bg-gray-800 hover:bg-gray-700 text-gray-300 py-2 rounded text-[10px] uppercase font-bold transition-colors"
-                        >
-                          Open in Store →
-                        </Link>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="bg-[#0b101b] border border-gray-800 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <p className="text-xs text-gray-400 font-sans">
-                Curated military history books, documentaries, and research gear.
-              </p>
-              <Link
-                href="/store"
-                className="bg-amber-600 hover:bg-amber-500 text-black font-black px-4 py-2 rounded text-xs uppercase tracking-wider shrink-0"
-              >
-                Explore Store →
-              </Link>
-            </div>
-          )}
-
-          <p className="font-sans text-[11px] text-gray-500">
-            <strong className="text-amber-500">Affiliate disclosure:</strong> As an Amazon Associate,
-            Battle Theory earns from qualifying purchases at no extra cost to you.
-          </p>
-        </section>
-      </div>
 
       {/* 6. Defense news wire */}
-      <div className="max-w-7xl mx-auto px-6">
-        <section className="space-y-6 bg-[#111827]/70 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
-          <div className="flex justify-between items-center border-b border-gray-800 pb-3">
-            <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
-              <span>📡</span> Defense intelligence & news wire
-            </h2>
-            <Link href="/news" className="text-xs text-gray-400 hover:text-amber-500 transition-colors uppercase">
-              All defense news →
-            </Link>
-          </div>
-
-          {loadingNews ? (
-            <p className="text-xs text-amber-500 animate-pulse py-6 text-center">[ SCANNING DEFENSE WIRE... ]</p>
-          ) : defenseNewsItems.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {defenseNewsItems.slice(0, 3).map((newsItem: any) => {
-                const newsSlug = newsItem.slug || newsItem._id;
-                const cleanSummary = stripHtml(newsItem.summary || newsItem.content || '');
-                const newsImage =
-                  newsItem.image ||
-                  newsItem.imageUrl ||
-                  newsItem.thumbnail ||
-                  newsItem.featuredImage ||
-                  FALLBACK_BATTLE_IMG;
-
-                return (
-                  <Link
-                    key={newsItem._id || newsSlug}
-                    href={`/news/${newsSlug}`}
-                    className="bg-[#111827] border border-gray-800 hover:border-amber-500/50 rounded-lg overflow-hidden flex flex-col justify-between transition-all group"
-                  >
-                    <div>
-                      {/* News image */}
-                      <div className="relative h-40 w-full overflow-hidden bg-black/40 border-b border-gray-800">
-                        <img
-                          src={newsImage}
-                          alt={newsItem.imageAlt || newsItem.title || 'Defense news'}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            const img = e.currentTarget;
-                            if (img.src !== FALLBACK_BATTLE_IMG) img.src = FALLBACK_BATTLE_IMG;
-                          }}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/80 via-transparent to-transparent" />
-                        <span className="absolute top-2 left-2 text-[9px] bg-amber-600 text-black font-black px-2 py-0.5 rounded uppercase">
-                          {newsItem.category || 'Defense Wire'}
-                        </span>
-                      </div>
-
-                      {/* News text */}
-                      <div className="p-4 space-y-2">
-                        <p className="text-[10px] text-gray-500 uppercase">
-                          {newsItem.publishedAt || newsItem.createdAt
-                            ? new Date(newsItem.publishedAt || newsItem.createdAt).toLocaleDateString()
-                            : 'Live'}
-                          {newsItem.source ? ` · ${newsItem.source}` : ''}
-                        </p>
-                        <h3 className="text-sm font-bold text-white font-sans line-clamp-2 group-hover:text-amber-500 transition-colors">
-                          {newsItem.title}
-                        </h3>
-                        {cleanSummary && (
-                          <p className="text-xs text-gray-400 font-sans line-clamp-2">
-                            {cleanSummary}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <span className="text-[11px] font-bold text-amber-500 px-4 pb-4 inline-block">
-                      Read Briefing →
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-xs text-gray-500 py-4 text-center">No defense news items available.</p>
-          )}
-        </section>
-      </div>
-      {/* 5. Legend & His Family Component */}
-      <VeteransSection />
-
-
+      <NewsSection items={defenseNewsItems} loading={loadingNews} />
 
       {/* 7. Tactical map & battles */}
-      <div className="max-w-7xl mx-auto px-6">
-        <section className="space-y-6 bg-[#111827]/70 border border-gray-800 p-6 md:p-8 rounded-xl shadow-xl">
-          <div className="flex justify-between items-center border-b border-gray-800 pb-3">
-            <h2 className="text-lg md:text-xl font-bold text-white tracking-normal font-sans flex items-center gap-2">
-              <span>🗺️</span> Tactical map & battles
-            </h2>
-            <Link href="/battles" className="text-xs text-gray-400 hover:text-amber-500 transition-colors uppercase">
-              Full battle map →
-            </Link>
-          </div>
+      <BattlesSection battles={battles} loading={loadingBattles} />
 
-          {loadingBattles ? (
-            <p className="text-xs text-amber-500 animate-pulse py-6 text-center">[ LOADING TACTICAL BATTLES... ]</p>
-          ) : battles.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {battles.slice(0, 3).map((battle: any) => {
-                const battleSlug = battle.slug || battle._id;
-                const battleImg = hasImage(battle)
-                  ? battle.image || battle.featuredImage || battle.thumbnail
-                  : FALLBACK_BATTLE_IMG;
-                return (
-                  <Link
-                    key={battle._id || battleSlug}
-                    href={`/battles/${battleSlug}`}
-                    className="bg-[#111827] border border-gray-800 hover:border-amber-500/50 rounded-lg overflow-hidden flex flex-col transition-all group"
-                  >
-                    <div className="h-36 w-full overflow-hidden bg-black/40">
-                      <img
-                        src={battleImg}
-                        alt={battle.name || battle.title || 'Battle'}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                    <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <p className="text-[10px] text-amber-500 uppercase font-bold">
-                          {battle.era ? eraLabel(battle.era) : battle.date || 'Historical Engagement'}
-                        </p>
-                        <h3 className="text-sm font-bold text-white font-sans line-clamp-1 group-hover:text-amber-500 transition-colors mt-0.5">
-                          {battle.name || battle.title}
-                        </h3>
-                      </div>
-                      <span className="text-[11px] font-bold text-amber-500 pt-2 inline-block">
-                        Inspect Battle →
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-xs text-gray-500 py-4 text-center">No battles found in archive.</p>
-          )}
-        </section>
-      </div>
-
-      {/* 8. About BattleTheory */}
-      {/* 7. Brand: About + YouTube + Facebook */}
+      {/* 5. Legend & His Family Component */}
+      <VeteransSection />
+      {/* 4. Store: Reading Room & Armory */}
+      <StoreSection products={products} loading={loadingProducts} />
+      {/* 8. Brand: About + YouTube + Facebook */}
       <div className="max-w-7xl mx-auto px-6">
         <section className="relative rounded-2xl border border-amber-500/20 bg-gradient-to-br from-[#0b1220] via-[#111827] to-[#0b1220] p-6 md:p-10 overflow-hidden shadow-2xl">
-          {/* glow background */}
           <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-red-500/10 blur-3xl" />
 
-          {/* Heading */}
           <div className="relative text-center max-w-2xl mx-auto space-y-3 mb-10">
             <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/20">
               [ WHO WE ARE ]
@@ -840,7 +304,6 @@ export default function Home() {
           </div>
 
           <div className="relative grid lg:grid-cols-5 gap-6">
-            {/* About - big card */}
             <div className="lg:col-span-3 bg-black/40 border border-gray-800 hover:border-amber-500/40 rounded-xl p-6 md:p-8 flex flex-col justify-between gap-6 transition-colors">
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
@@ -869,9 +332,7 @@ export default function Home() {
               </ul>
             </div>
 
-            {/* Right column: YouTube + Facebook */}
             <div className="lg:col-span-2 flex flex-col gap-6">
-              {/* YouTube */}
               <a
                 href={YOUTUBE_URL}
                 target="_blank"
@@ -894,7 +355,6 @@ export default function Home() {
                 </span>
               </a>
 
-              {/* Facebook */}
               <a
                 href={FACEBOOK_URL}
                 target="_blank"
